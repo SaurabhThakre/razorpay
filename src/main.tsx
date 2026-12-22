@@ -31,6 +31,10 @@ import {
   SlidersHorizontal,
   Terminal,
   Cpu,
+  Activity,
+  ChevronDown,
+  XCircle,
+  Clock,
 } from "lucide-react";
 import {
   AreaChart,
@@ -60,6 +64,11 @@ import {
   reasons,
   type Plan,
   type Ledger,
+  type AgentEvent,
+  type AgentEventStatus,
+  type AgentSourceType,
+  type LenderSimulationMode,
+  type ExecutionFailureMode,
 } from "./engine";
 
 const portal = !location.pathname.split("/").includes("prototype");
@@ -530,11 +539,72 @@ function Portal() {
 /* ============================================================================
    MERCHANT PRODUCT (/razorpay/prototype/) — AI-First Replenishment Optimizer
    ============================================================================ */
+function routeDisplayName(name: string): string {
+  switch (name) {
+    case "Own funds":
+      return "RazorpayX + Settlements";
+    case "Instant settlement":
+      return "Razorpay Instant Settlements";
+    case "Cash advance":
+      return "Razorpay Capital Advance";
+    case "Business loan":
+      return "Partner Loan (Demo Lender A)";
+    default:
+      return name;
+  }
+}
+
+function AgentBotAvatar({
+  thinking,
+  status,
+}: {
+  thinking: boolean;
+  status: AgentEventStatus;
+}) {
+  const ringColor =
+    status === "waiting for consent" || status === "pending"
+      ? "#f59e0b"
+      : status === "blocked" || status === "failed"
+        ? "#ef4444"
+        : "#3366ff";
+  return (
+    <span
+      className={"botAvatarWrap" + (thinking ? " botThinking" : "")}
+      style={{ ["--bot-ring" as string]: ringColor }}
+      aria-hidden
+    >
+      <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+        <defs>
+          <linearGradient id="botGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#3b82f6" />
+            <stop offset="100%" stopColor="#1d4ed8" />
+          </linearGradient>
+        </defs>
+        <line x1="18" y1="4" x2="18" y2="8.5" stroke="#93c5fd" strokeWidth="2.2" strokeLinecap="round" />
+        <circle cx="18" cy="3.5" r="2.2" fill="#7dd3fc" className="botAntennaDot" />
+        <rect x="4" y="8" width="28" height="23" rx="9" fill="url(#botGrad)" />
+        <rect x="8.5" y="13.5" width="19" height="11.5" rx="5.5" fill="#0f172a" />
+        <circle cx="14" cy="19.2" r="2.2" fill="#7dd3fc" className="botEye" />
+        <circle cx="22" cy="19.2" r="2.2" fill="#7dd3fc" className="botEye" />
+        <path
+          d="M15.2 22.8C16.6 23.8 19.4 23.8 20.8 22.8"
+          stroke="#93c5fd"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+      </svg>
+    </span>
+  );
+}
+
 type Order = {
   x: Plan;
   number: string;
   done: boolean;
   stage: number;
+  failureMode?: ExecutionFailureMode;
+  haltedAt?: number;
+  consentId?: string;
 };
 
 type AgentReply = {
@@ -544,12 +614,87 @@ type AgentReply = {
   takeaway?: string;
 };
 
+type LenderState = {
+  consentStatus: "idle" | "requested" | "granted" | "declined";
+  consentId?: string;
+  precheckStatus: "idle" | "passed" | "blocked";
+  offerStatus:
+    | "idle"
+    | "received"
+    | "pending"
+    | "rejected"
+    | "late"
+    | "accepted"
+    | "declined";
+};
+
 type State = {
   s: number;
   l: Ledger;
   orders: Order[];
   log: string[];
+  events: AgentEvent[];
+  lenderMode: LenderSimulationMode;
+  execFailure: ExecutionFailureMode;
 };
+
+function initialEvents(s: number): AgentEvent[] {
+  const baseCash = s === 1 ? 105000 : 30000;
+  const usable = Math.max(0, baseCash - reserve);
+  const now = Date.now();
+  return [
+    {
+      eventId: "evt-init-3-" + s,
+      scenarioId: s,
+      step: "Home",
+      sourceService: "RazorpayX Business Banking & Settlements",
+      sourceType: "Simulated service",
+      action: "Balance & settlement check",
+      status: "completed",
+      simulatedTime: "T-0h",
+      emittedAt: now,
+      summary:
+        money(usable) +
+        " usable cash (₹10,000 reserve locked) + ₹7,000 settlement due in 6h.",
+      details:
+        "Read-only balance and payout schedule check. Reserve rule enforced locally before any order sizing.",
+    },
+    {
+      eventId: "evt-init-2-" + s,
+      scenarioId: s,
+      step: "Home",
+      sourceService: "Connected Commerce / Inventory",
+      sourceType: "Simulated service",
+      action: "SKU stock & inbound sync",
+      status: s === 6 ? "blocked" : "completed",
+      simulatedTime: "T-0h",
+      emittedAt: now - 1000,
+      summary:
+        s === 6
+          ? "Daily Sunscreen stock count is 48h stale; ordering blocked until verified."
+          : "Synced 4 SKUs (100 Sunscreen on hand, +90 Serum arriving in 3d).",
+      details:
+        "Warehouse inventory, inbound POs, and supplier lead time come from connected commerce, separate from Razorpay Payments.",
+    },
+    {
+      eventId: "evt-init-1-" + s,
+      scenarioId: s,
+      step: "Home",
+      sourceService: "Razorpay Magic Checkout & Payments",
+      sourceType: "Simulated service",
+      action: "90-day velocity & price scan",
+      status: "completed",
+      simulatedTime: "T-0h",
+      emittedAt: now - 2000,
+      summary:
+        s === 4
+          ? "Daily Sunscreen +60% surge detected, but active promo price (₹217) is below cost."
+          : "Daily Sunscreen checkout velocity surged +60% (25 → 40 units/day).",
+      details:
+        "Transaction velocity and active checkout price read via simulated Magic Checkout stream.",
+    },
+  ];
+}
 
 function start(s: number): State {
   return {
@@ -561,13 +706,27 @@ function start(s: number): State {
       "Projected 14-day SKU depletion against supplier lead times and 1 inbound PO.",
       "Scanned 90-day order velocity across 4 Dew Skincare SKUs.",
     ],
+    events: initialEvents(s),
+    lenderMode: "approved",
+    execFailure: "none",
   };
 }
 
 function snapshot(): State {
   try {
     const raw = JSON.parse(sessionStorage.getItem("dew-v4") || "null");
-    if (raw && typeof raw.s === "number" && raw.l) return raw;
+    if (raw && typeof raw.s === "number" && raw.l) {
+      return {
+        ...raw,
+        l: { laterSettlement: 0, ...raw.l },
+        events:
+          Array.isArray(raw.events) && raw.events.length
+            ? raw.events
+            : initialEvents(raw.s),
+        lenderMode: raw.lenderMode || "approved",
+        execFailure: raw.execFailure || "none",
+      };
+    }
     return start(0);
   } catch {
     return start(0);
@@ -609,7 +768,7 @@ const statusTone = (x: Plan) =>
 
 function App() {
   const [state, save] = useState<State>(snapshot);
-  const { s, l, orders, log } = state;
+  const { s, l, orders, log, events, lenderMode, execFailure } = state;
 
   const [view, setView] = useState<"home" | "flow" | "orders">("home");
   const [step, setStep] = useState<number>(0);
@@ -618,12 +777,33 @@ function App() {
   const [route, pick] = useState<string>("");
   const [filter, choose] = useState<number>(0);
   const [outcomeTab, setOutcomeTab] = useState<"impact" | "learning" | "ledger">("impact");
+  const [outcomeLoopPaused, setOutcomeLoopPaused] = useState<boolean>(false);
   const [sizeLoopPaused, setSizeLoopPaused] = useState<boolean>(false);
   const [sizePreviewIdx, setSizePreviewIdx] = useState<number>(0);
   const [heroSlideIdx, setHeroSlideIdx] = useState<number>(0);
   const [heroPrevIdx, setHeroPrevIdx] = useState<number | null>(null);
   const [heroPaused, setHeroPaused] = useState<boolean>(false);
   const [evaluatorOpen, setEvaluatorOpen] = useState<boolean>(false);
+  const [activityOpen, setActivityOpen] = useState<boolean>(false);
+  const [expandedEventId, setExpandedEventId] = useState<string | null>(null);
+  const [botBubbleHidden, setBotBubbleHidden] = useState<boolean>(false);
+  const [botThinking, setBotThinking] = useState<boolean>(false);
+  const [botThought, setBotThought] = useState<{
+    service: string;
+    text: string;
+    status: AgentEventStatus;
+  }>({
+    service: "Razorpay Magic Checkout & Decision Engine",
+    text: "Connected · Monitoring 4 store SKUs",
+    status: "completed",
+  });
+  const [lenderState, setLenderState] = useState<LenderState>({
+    consentStatus: "idle",
+    precheckStatus: "idle",
+    offerStatus: "idle",
+  });
+  const botTimerRef = useRef<number | null>(null);
+  const eventSeqRef = useRef<number>(1);
   const [tourStep, setTourStep] = useState<number>(() => {
     try {
       return sessionStorage.getItem("dew-tour-seen") ? -1 : 0;
@@ -768,7 +948,7 @@ function App() {
     },
     {
       selector: '[data-tour="evaluator"]',
-      title: "Switch all 7 test scenarios here",
+      title: "Switch all 5 test scenarios here",
       body: "Open Evaluator Controls anytime to test Own funds, Business loan, Limited cash, Low margin block, Delayed delivery, and Outdated stock, plus inspect live AI status & audit logs.",
     },
   ];
@@ -820,9 +1000,57 @@ function App() {
     };
   }, [tourStep, view]);
 
-  // Slower simulated 4-stage execution timeline (1.7s per stage) with per-stage logs
+  function resetLenderState() {
+    setLenderState({
+      consentStatus: "idle",
+      precheckStatus: "idle",
+      offerStatus: "idle",
+    });
+  }
+
+  function announceBot(
+    service: string,
+    action: string,
+    status: AgentEventStatus = "completed",
+  ) {
+    const badge =
+      status === "completed"
+        ? "Connected"
+        : status === "waiting for consent"
+          ? "Waiting for consent"
+          : status === "pending"
+            ? "Pending"
+            : status === "failed"
+              ? "Failed"
+              : status === "blocked"
+                ? "Guardrail active"
+                : "Running";
+    setBotThought({ service, text: badge + " · " + action, status });
+    setBotThinking(true);
+    if (botTimerRef.current) window.clearTimeout(botTimerRef.current);
+    botTimerRef.current = window.setTimeout(() => setBotThinking(false), 680);
+  }
+
+  function pushEvent(
+    ev: Omit<AgentEvent, "eventId" | "scenarioId" | "emittedAt">,
+    scenarioOverride?: number,
+  ) {
+    const newEv: AgentEvent = {
+      ...ev,
+      eventId: "evt-" + Date.now() + "-" + eventSeqRef.current++,
+      scenarioId: scenarioOverride ?? s,
+      emittedAt: Date.now(),
+    };
+    announceBot(ev.sourceService, ev.action, ev.status);
+    save((curr) => ({
+      ...curr,
+      events: [newEv, ...curr.events].slice(0, 40),
+    }));
+  }
+
+  // Slower simulated 4-stage execution timeline with dependency gates & optional failure simulation
   useEffect(() => {
-    const active = orders.find((o) => !o.done);
+    const active = orders.find((o) => !o.done && !o.haltedAt);
     if (!active) return;
 
     const reduced =
@@ -833,14 +1061,114 @@ function App() {
       () => {
         save((curr) => {
           const target = curr.orders.find((o) => o.number === active.number);
-          if (!target || target.done) return curr;
-          if (reduced || target.stage >= 3) {
-            const y = outcome(target.x);
+          if (!target || target.done || target.haltedAt) return curr;
+          const failMode = target.failureMode || "none";
+          const nextStage = reduced ? 4 : target.stage + 1;
+
+          // Gate 3: RazorpayX Vendor Payout failure or pending state halts progression safely
+          if (
+            nextStage === 3 &&
+            (failMode === "payout_pending" || failMode === "payout_failed")
+          ) {
+            const isFailed = failMode === "payout_failed";
+            const ev: AgentEvent = {
+              eventId: "evt-exec-" + Date.now() + "-" + eventSeqRef.current++,
+              scenarioId: curr.s,
+              orderId: target.number,
+              step: "Orders",
+              sourceService: "RazorpayX Vendor Payments",
+              sourceType: "Simulated service",
+              action: isFailed ? "Supplier payout failed" : "Supplier payout pending",
+              status: isFailed ? "failed" : "pending",
+              simulatedTime: "T+1h",
+              emittedAt: Date.now(),
+              summary: isFailed
+                ? target.number +
+                  " payout to Dew Supply Co. failed. Delivery halted until resolved."
+                : target.number +
+                  " payout awaiting bank confirmation. Delivery gated until payout settles.",
+              details:
+                "No inventory update or recovered sales are reported while supplier payout is unconfirmed.",
+            };
+            announceBot(ev.sourceService, ev.action, ev.status);
             return {
               ...curr,
               orders: curr.orders.map((o) =>
-                o.number === target.number ? { ...o, stage: 4, done: true } : o,
+                o.number === target.number
+                  ? { ...o, stage: 3, haltedAt: 3 }
+                  : o,
               ),
+              events: [ev, ...curr.events].slice(0, 40),
+              log: [ev.summary, ...curr.log],
+            };
+          }
+
+          // Gate 4: Supplier delivery delay halts before outcome measurement
+          if (nextStage >= 4 && failMode === "delivery_delayed") {
+            const ev: AgentEvent = {
+              eventId: "evt-exec-" + Date.now() + "-" + eventSeqRef.current++,
+              scenarioId: curr.s,
+              orderId: target.number,
+              step: "Orders",
+              sourceService: "Connected Commerce / Supplier",
+              sourceType: "Simulated service",
+              action: "Delivery delayed in transit",
+              status: "pending",
+              simulatedTime: "Day " + target.x.lead,
+              emittedAt: Date.now(),
+              summary:
+                target.number +
+                " shipment delayed by 24h. Inventory & outcome held until confirmed delivery.",
+              details:
+                "Outcome measurement only runs after verified warehouse receipt.",
+            };
+            announceBot(ev.sourceService, ev.action, ev.status);
+            return {
+              ...curr,
+              orders: curr.orders.map((o) =>
+                o.number === target.number
+                  ? { ...o, stage: 3, haltedAt: 4 }
+                  : o,
+              ),
+              events: [ev, ...curr.events].slice(0, 40),
+              log: [ev.summary, ...curr.log],
+            };
+          }
+
+          if (reduced || target.stage >= 3) {
+            const y = outcome(target.x);
+            const ev: AgentEvent = {
+              eventId: "evt-done-" + Date.now() + "-" + eventSeqRef.current++,
+              scenarioId: curr.s,
+              orderId: target.number,
+              step: "Orders",
+              sourceService: "Connected Commerce & Forecast Engine",
+              sourceType: "Decision engine",
+              action: "Delivery confirmed & 7d outcome calibrated",
+              status: "completed",
+              simulatedTime: "Day " + (target.x.lead + 7),
+              emittedAt: Date.now(),
+              summary:
+                target.number +
+                " delivered · +" +
+                money(y.revenue) +
+                " recovered · next 7d target " +
+                y.original +
+                " → " +
+                y.next +
+                " units.",
+              details:
+                "Inventory updated on simulated delivery; counterfactual demand verified.",
+            };
+            announceBot(ev.sourceService, ev.action, "completed");
+            return {
+              ...curr,
+              orders: curr.orders.map((o) =>
+                o.number === target.number
+                  ? { ...o, stage: 4, done: true, haltedAt: undefined }
+                  : o,
+              ),
+              events: [ev, ...curr.events].slice(0, 40),
               log: [
                 target.number +
                   " · Delivered Day " +
@@ -856,11 +1184,66 @@ function App() {
               ],
             };
           }
+
+          const stageEv: AgentEvent =
+            nextStage === 2
+              ? {
+                  eventId: "evt-s2-" + Date.now() + "-" + eventSeqRef.current++,
+                  scenarioId: curr.s,
+                  orderId: target.number,
+                  step: "Orders",
+                  sourceService:
+                    target.x.gap > 0 && target.x.chosen
+                      ? routeDisplayName(target.x.chosen.name)
+                      : "RazorpayX Business Banking",
+                  sourceType: "Simulated service",
+                  action: "Funds confirmed before cutoff",
+                  status: "completed",
+                  simulatedTime:
+                    target.x.gap > 0 && target.x.chosen
+                      ? "T+" + target.x.chosen.hours + "h"
+                      : "T+0h",
+                  emittedAt: Date.now(),
+                  summary:
+                    target.x.gap > 0 && target.x.chosen
+                      ? "Confirmed " +
+                        money(target.x.gap) +
+                        " via " +
+                        routeDisplayName(target.x.chosen.name) +
+                        " + " +
+                        money(target.x.total - target.x.gap) +
+                        " own funds."
+                      : "Allocated " +
+                        money(target.x.total) +
+                        " strictly from RazorpayX + Settlements.",
+                  details: "₹10,000 safety reserve remains untouched.",
+                }
+              : {
+                  eventId: "evt-s3-" + Date.now() + "-" + eventSeqRef.current++,
+                  scenarioId: curr.s,
+                  orderId: target.number,
+                  step: "Orders",
+                  sourceService: "Connected Commerce PO + RazorpayX Vendor Payments",
+                  sourceType: "Simulated service",
+                  action: "PO submitted & supplier payout confirmed",
+                  status: "completed",
+                  simulatedTime: "T+1h",
+                  emittedAt: Date.now(),
+                  summary:
+                    target.number +
+                    " PO placed with Dew Supply Co. & " +
+                    money(target.x.total) +
+                    " payout settled via RazorpayX.",
+                  details:
+                    "PO generated in Connected Commerce; invoice payout executed via RazorpayX Vendor Payments.",
+                };
+          announceBot(stageEv.sourceService, stageEv.action, "completed");
           return {
             ...curr,
             orders: curr.orders.map((o) =>
-              o.number === target.number ? { ...o, stage: o.stage + 1 } : o,
+              o.number === target.number ? { ...o, stage: nextStage } : o,
             ),
+            events: [stageEv, ...curr.events].slice(0, 40),
           };
         });
       },
@@ -883,24 +1266,69 @@ function App() {
     setView("home");
     qty("");
     pick("");
+    resetLenderState();
     clearAgent();
     setEvaluatorOpen(false);
+    announceBot(
+      "Razorpay Magic Checkout & Decision Engine",
+      "Store state reset",
+      "completed",
+    );
   }
 
   function openHome() {
     setView("home");
     qty("");
     pick("");
+    resetLenderState();
     clearAgent();
   }
 
   function openProductFlow(productId: number, initialStep = 0) {
+    const targetP = plan(productId, s, l);
     select(productId);
     setStep(initialStep);
     setView("flow");
     qty("");
     pick("");
+    resetLenderState();
     clearAgent();
+    pushEvent({
+      step:
+        initialStep === 0
+          ? "1. Spot surge"
+          : initialStep === 1
+            ? "2. Size order"
+            : initialStep === 2
+              ? "3. Pick funding"
+              : "4. Approve",
+      sourceService:
+        initialStep === 2
+          ? "RazorpayX, Settlements & Capital"
+          : "Razorpay Magic Checkout & Decision Engine",
+      sourceType: initialStep === 2 ? "Simulated service" : "Decision engine",
+      action: "Opened replenishment plan for " + targetP.p.name,
+      status: targetP.stale || !targetP.valid ? "blocked" : "completed",
+      simulatedTime: "T+0h",
+      summary: targetP.stale
+        ? targetP.p.name + " inventory is 48h stale; verify stock before ordering."
+        : targetP.p.name +
+          ": +" +
+          targetP.uplift +
+          "% velocity · " +
+          targetP.suggested +
+          " units (" +
+          money(targetP.total) +
+          ") · " +
+          (targetP.chosen ? routeDisplayName(targetP.chosen.name) : "Guardrail active"),
+      details:
+        "24h delay risk: " +
+        money(targetP.delayRisk24h) +
+        " · Usable cash: " +
+        money(targetP.cash) +
+        " · Timely settlement: " +
+        money(targetP.settlement),
+    });
   }
 
   function openOrders() {
@@ -973,6 +1401,26 @@ function App() {
   const cashOnlyPlan = x.partial > 0 ? plan(id, s, l, x.partial) : null;
   const fee = x.chosen?.fee || 0;
 
+  // Auto-cycle Orders & Impact tabs (Impact -> Learning -> Ledger) every 4.5s once delivered
+  const hasDoneOrder = orders.some((o) => o.done);
+  useEffect(() => {
+    if (view !== "orders" || !hasDoneOrder || outcomeLoopPaused) return;
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    const order: ("impact" | "learning" | "ledger")[] = [
+      "impact",
+      "learning",
+      "ledger",
+    ];
+    const timer = window.setTimeout(() => {
+      setOutcomeTab((curr) => order[(order.indexOf(curr) + 1) % order.length]);
+    }, 4500);
+    return () => window.clearTimeout(timer);
+  }, [view, hasDoneOrder, outcomeLoopPaused, outcomeTab]);
+
   // Auto-cycle the 2. Size order preset tabs every 1.5s without overwriting the merchant's committed quantity
   useEffect(() => {
     if (view !== "flow" || step !== 1 || q !== "" || sizeLoopPaused || !basePlan.risk || sizePresets.length < 2) {
@@ -1030,7 +1478,30 @@ function App() {
     if (!fromAuto) setSizeLoopPaused(true);
     qty(val);
     pick("");
+    resetLenderState();
     clearAgent();
+    if (!fromAuto) {
+      const nextP = plan(id, s, l, val === "" ? undefined : Number(val));
+      pushEvent({
+        step: "2. Size order",
+        sourceService: "Decision Engine",
+        sourceType: "Decision engine",
+        action: "Recalculated order size & funding",
+        status: nextP.valid ? "completed" : "blocked",
+        simulatedTime: "T+0h",
+        summary:
+          "Updated to " +
+          nextP.q +
+          " units (" +
+          money(nextP.total) +
+          ") · " +
+          (nextP.gap > 0
+            ? money(nextP.gap) + " gap"
+            : "Fully cash-covered"),
+        details:
+          "Prior lender consent/offers invalidated on quantity change.",
+      });
+    }
   }
 
   function togglePause(targetId = id) {
@@ -1044,37 +1515,281 @@ function App() {
         targetPlan.p.name +
         " replenishment.",
     );
+    pushEvent({
+      step: "3. Pick funding",
+      sourceService: "Decision Engine",
+      sourceType: "Decision engine",
+      action: targetPlan.hold ? "Resumed SKU monitoring" : "Paused SKU replenishment",
+      status: targetPlan.hold ? "completed" : "blocked",
+      simulatedTime: "T+0h",
+      summary:
+        (targetPlan.hold ? "Resumed " : "Paused ") +
+        targetPlan.p.name +
+        " (₹0 spent).",
+      details: "Merchant chose to hold replenishment for this SKU.",
+    });
     if (!targetPlan.hold) openHome();
   }
 
+  function grantLoanConsent() {
+    const cid = "CNS-" + (410 + (events.length % 90));
+    pushEvent({
+      step: "3. Pick funding",
+      sourceService: "Merchant Consent & ACDS Precheck",
+      sourceType: "Simulated service",
+      action: "Consent granted & mock eligibility precheck",
+      status: "completed",
+      simulatedTime: "T+0h",
+      consentId: cid,
+      summary:
+        "Consent " +
+        cid +
+        " recorded. Shared synthetic payment/settlement summary with Demo Lender A.",
+      details:
+        "Conceptual ACDS-style precheck passed. Final loan decision belongs to Demo Lender A.",
+    });
+
+    if (lenderMode === "approved") {
+      setLenderState({
+        consentStatus: "granted",
+        consentId: cid,
+        precheckStatus: "passed",
+        offerStatus: "received",
+      });
+      pushEvent({
+        step: "3. Pick funding",
+        sourceService: "Demo Lender A",
+        sourceType: "Simulated service",
+        action: "Indicative loan offer received",
+        status: "waiting for consent",
+        simulatedTime: "T+0.5h",
+        consentId: cid,
+        summary:
+          "Offer received: " +
+          money(x.gap) +
+          " at 5% fee (" +
+          money(Math.ceil(x.gap * 0.05)) +
+          ") · 8h disbursal ETA. Awaiting offer acceptance.",
+        details:
+          "Illustrative mock terms (~18% APR equivalent, 30-day repayment). Requires explicit acceptance before PO/payout.",
+      });
+    } else {
+      setLenderState({
+        consentStatus: "granted",
+        consentId: cid,
+        precheckStatus: "passed",
+        offerStatus: lenderMode,
+      });
+      pushEvent({
+        step: "3. Pick funding",
+        sourceService: "Demo Lender A",
+        sourceType: "Simulated service",
+        action:
+          lenderMode === "pending"
+            ? "Loan decision pending"
+            : lenderMode === "late"
+              ? "Disbursal ETA misses cutoff"
+              : "Loan enquiry declined",
+        status: lenderMode === "pending" ? "pending" : "blocked",
+        simulatedTime: "T+0.5h",
+        consentId: cid,
+        summary:
+          lenderMode === "pending"
+            ? "Demo Lender A review still pending. Full order blocked; cash-only (" +
+              x.partial +
+              " units) or hold recommended."
+            : lenderMode === "late"
+              ? "Demo Lender A disbursal (24h) misses " +
+                x.deadline +
+                "h cutoff. Full order blocked."
+              : "Demo Lender A declined the enquiry. Full order blocked; use cash-only or pause.",
+        details:
+          "Agent never places a full PO on unconfirmed or late partner funds.",
+      });
+    }
+  }
+
+  function declineLoanConsent() {
+    setLenderState({
+      consentStatus: "declined",
+      precheckStatus: "idle",
+      offerStatus: "idle",
+    });
+    pushEvent({
+      step: "3. Pick funding",
+      sourceService: "Merchant Consent Gate",
+      sourceType: "Decision engine",
+      action: "Lender consent declined",
+      status: "blocked",
+      simulatedTime: "T+0h",
+      summary:
+        "Merchant declined data sharing. Zero data sent to Demo Lender A.",
+      details:
+        "Returned safely to cash-only (" +
+        x.partial +
+        " units) or pause option.",
+    });
+  }
+
+  function acceptLoanOffer() {
+    setLenderState((prev) => ({ ...prev, offerStatus: "accepted" }));
+    pushEvent({
+      step: "3. Pick funding",
+      sourceService: "Demo Lender A",
+      sourceType: "Simulated service",
+      action: "Merchant accepted indicative loan offer",
+      status: "completed",
+      simulatedTime: "T+0.5h",
+      consentId: lenderState.consentId,
+      summary:
+        "Accepted " +
+        money(x.gap) +
+        " Demo Lender A offer. Ready for final PO & RazorpayX payout approval.",
+      details:
+        "Offer acceptance logged separately from PO/payout authorization.",
+    });
+  }
+
+  function declineLoanOffer() {
+    setLenderState((prev) => ({ ...prev, offerStatus: "declined" }));
+    pushEvent({
+      step: "3. Pick funding",
+      sourceService: "Demo Lender A",
+      sourceType: "Simulated service",
+      action: "Merchant declined loan offer",
+      status: "blocked",
+      simulatedTime: "T+0.5h",
+      consentId: lenderState.consentId,
+      summary:
+        "Loan offer declined. No funds drawn; switch to cash-only or pause SKU.",
+      details: "Execution halted cleanly after merchant declined offer.",
+    });
+  }
+
+  function resolveOrderHalt(poNumber: string) {
+    save((curr) => {
+      const target = curr.orders.find((o) => o.number === poNumber);
+      if (!target || !target.haltedAt) return curr;
+      const ev: AgentEvent = {
+        eventId: "evt-res-" + Date.now() + "-" + eventSeqRef.current++,
+        scenarioId: curr.s,
+        orderId: poNumber,
+        step: "Orders",
+        sourceService:
+          target.haltedAt === 3
+            ? "RazorpayX Vendor Payments"
+            : "Connected Commerce / Supplier",
+        sourceType: "Simulated service",
+        action:
+          target.haltedAt === 3
+            ? "Retry payout succeeded"
+            : "Delayed shipment confirmed delivered",
+        status: "completed",
+        simulatedTime: "T+2h",
+        emittedAt: Date.now(),
+        summary:
+          target.haltedAt === 3
+            ? poNumber + " RazorpayX supplier payout retried and confirmed."
+            : poNumber + " delayed delivery arrived; resuming outcome tracking.",
+        details: "Idempotent recovery: ledger balances were not duplicated.",
+      };
+      announceBot(ev.sourceService, ev.summary, "completed");
+      return {
+        ...curr,
+        orders: curr.orders.map((o) =>
+          o.number === poNumber
+            ? { ...o, failureMode: "none", haltedAt: undefined }
+            : o,
+        ),
+        events: [ev, ...curr.events].slice(0, 40),
+        log: [ev.summary, ...curr.log],
+      };
+    });
+  }
+
+  const loanNeedsConsent =
+    x.chosen?.name === "Business loan" &&
+    x.gap > 0 &&
+    lenderState.offerStatus !== "accepted";
+
   function approveOrder() {
     if (!x.valid || !x.chosen || !x.risk || l.pending.includes(id)) return;
+    if (loanNeedsConsent) return;
     const paidFromCash = Math.min(x.total, x.cash);
     const paidFromSettlement = Math.min(x.total - paidFromCash, x.settlement);
+    const paidFromLater =
+      x.chosen.name === "Instant settlement"
+        ? Math.min(x.gap, l.laterSettlement || 0)
+        : 0;
     const poNumber = "DEW-" + (1041 + orders.length);
 
-    update(
-      {
-        advanceUsed:
-          (l.advanceUsed || 0) +
-          (x.chosen.name === "Cash advance" ? x.gap : 0),
-        loanUsed:
-          (l.loanUsed || 0) + (x.chosen.name === "Business loan" ? x.gap : 0),
-        cash: l.cash - paidFromCash,
-        settlement: l.settlement - paidFromSettlement,
-        pending: [...l.pending, id],
-      },
-      poNumber +
-        " · Approved " +
+    const authEv: AgentEvent = {
+      eventId: "evt-auth-" + Date.now() + "-" + eventSeqRef.current++,
+      scenarioId: s,
+      orderId: poNumber,
+      step: "4. Approve",
+      sourceService: "Merchant Authorization",
+      sourceType: "Decision engine",
+      action: "PO & funding authorized by Priya",
+      status: "completed",
+      simulatedTime: "T+0h",
+      emittedAt: Date.now(),
+      consentId: lenderState.consentId,
+      summary:
+        poNumber +
+        " approved: " +
         x.q +
-        " units of " +
-        p.name +
-        " via " +
-        x.chosen.name.toLowerCase() +
-        (x.gap ? " (" + money(x.gap) + " credit)" : "") +
+        " units (" +
+        money(x.total) +
+        ") via " +
+        routeDisplayName(x.chosen.name) +
         ".",
-      [{ x, number: poNumber, done: false, stage: 1 }, ...orders],
-    );
+      details:
+        "Explicit merchant sign-off recorded before funds draw, Commerce PO, or RazorpayX Vendor Payout.",
+    };
+    announceBot(authEv.sourceService, authEv.action, "completed");
+
+    save((curr) => ({
+      ...curr,
+      l: {
+        ...curr.l,
+        advanceUsed:
+          (curr.l.advanceUsed || 0) +
+          (x.chosen!.name === "Cash advance" ? x.gap : 0),
+        loanUsed:
+          (curr.l.loanUsed || 0) +
+          (x.chosen!.name === "Business loan" ? x.gap : 0),
+        cash: curr.l.cash - paidFromCash,
+        settlement: curr.l.settlement - paidFromSettlement,
+        laterSettlement: Math.max(0, (curr.l.laterSettlement || 0) - paidFromLater),
+        pending: [...curr.l.pending, id],
+      },
+      log: [
+        poNumber +
+          " · Approved " +
+          x.q +
+          " units of " +
+          p.name +
+          " via " +
+          routeDisplayName(x.chosen!.name) +
+          (x.gap ? " (" + money(x.gap) + ")" : "") +
+          ".",
+        ...curr.log,
+      ],
+      events: [authEv, ...curr.events].slice(0, 40),
+      orders: [
+        {
+          x,
+          number: poNumber,
+          done: false,
+          stage: 1,
+          failureMode: curr.execFailure,
+          consentId: lenderState.consentId,
+        },
+        ...curr.orders,
+      ],
+    }));
+    resetLenderState();
     setOutcomeTab("impact");
     setView("orders");
   }
@@ -1083,7 +1798,9 @@ function App() {
     save((curr) => ({
       ...curr,
       orders: curr.orders.map((o) =>
-        o.number === poNumber ? { ...o, done: false, stage: 1 } : o,
+        o.number === poNumber
+          ? { ...o, done: false, stage: 1, haltedAt: undefined }
+          : o,
       ),
     }));
   }
@@ -1091,7 +1808,7 @@ function App() {
   function finishTimelineNow(poNumber: string) {
     save((curr) => {
       const target = curr.orders.find((o) => o.number === poNumber);
-      if (!target || target.done) return curr;
+      if (!target || target.done || target.haltedAt) return curr;
       const y = outcome(target.x);
       return {
         ...curr,
@@ -1290,12 +2007,30 @@ function App() {
     reply: Omit<AgentReply, "source">,
   ) {
     setAgent({ source, ...reply });
+    const ev: AgentEvent = {
+      eventId: "evt-ai-" + Date.now() + "-" + eventSeqRef.current++,
+      scenarioId: s,
+      step: "Explain",
+      sourceService: source === "gemini" ? "Gemini Planner Worker" : "Decision Engine",
+      sourceType: source === "gemini" ? "Live Gemini" : "Fallback",
+      action: "Generated plain-English summary",
+      status: "completed",
+      simulatedTime: "T+0h",
+      emittedAt: Date.now(),
+      summary: reply.headline,
+      details:
+        source === "gemini"
+          ? "Live Gemini summarized server-verified numbers; model never authorizes payment."
+          : "Local deterministic fallback active; numbers verified in browser engine.",
+    };
+    announceBot(ev.sourceService, ev.summary, "completed");
     save((old) => ({
       ...old,
+      events: [ev, ...old.events].slice(0, 40),
       log: [
         p.name +
           " · [" +
-          (source === "gemini" ? "Live Gemini" : "Local engine") +
+          (source === "gemini" ? "Live Gemini" : "Fallback") +
           "] " +
           reply.headline,
         ...old.log,
@@ -1687,6 +2422,28 @@ function App() {
               </button>
             )}
             <button
+              className={"utilBtn" + (activityOpen ? " utilActive" : "")}
+              onClick={() => setActivityOpen((v) => !v)}
+              title="Open Agent Activity orchestration log"
+            >
+              <span
+                className={
+                  "actStatusDot " +
+                  (botThinking
+                    ? "actDotPulse"
+                    : botThought.status === "waiting for consent" ||
+                        botThought.status === "pending"
+                      ? "actDotAmber"
+                      : botThought.status === "blocked" ||
+                          botThought.status === "failed"
+                        ? "actDotRed"
+                        : "actDotGreen")
+                }
+              />
+              <Activity />
+              <span>Activity</span>
+            </button>
+            <button
               ref={guideBtnRef}
               className={"utilBtn" + (guideBounce ? " guideCatch" : "")}
               onClick={startTour}
@@ -1699,7 +2456,7 @@ function App() {
               className="utilBtn"
               data-tour="evaluator"
               onClick={() => setEvaluatorOpen(true)}
-              title="Evaluator controls & 7 test scenarios"
+              title="Evaluator controls & 5 test scenarios"
             >
               <SlidersHorizontal />
               <span>{names[s]}</span>
@@ -2850,8 +3607,7 @@ function App() {
                         />
                       </div>
 
-                      <div className="stepTwoCol">
-                        {/* Left: Deterministic Capital Router Visual with Corner Rules-vs-AI Hint */}
+                      <div className="stepTwoCol stepTwoColFund">
                         <div className="aiCardAnchor">
                           <span className="cornerHint">
                             <Hint
@@ -2965,51 +3721,139 @@ function App() {
                         </div>
 
                         {/* Right: Interactive Pastel Route Cards */}
-                        <div className="routeGrid">
-                          {x.options.map((o, idx) => {
+                        <div className="routeColAnchor">
+                          <h4 className="routeGridTitle">Choose a funding option</h4>
+                          <div className="routeGrid">
+                            {x.options.map((o, idx) => {
                             if (!x.gap && idx > 0) return null;
                             const selected = o === x.chosen;
                             const netVal =
                               Math.min(x.q, x.target) * (x.price - 30) -
                               x.total -
                               o.fee;
+                            const isAdvance = o.name === "Cash advance";
+                            const isLoan = o.name === "Business loan";
+                            const isInstant = o.name === "Instant settlement";
+                            const afterDraw =
+                              isAdvance && !o.problem
+                                ? Math.max(0, o.limit - x.gap)
+                                : 0;
+                            const cardTone =
+                              o.name === "Own funds" || isInstant
+                                ? "routeLime "
+                                : isAdvance
+                                  ? "routeBlue "
+                                  : "routeLav ";
                             return (
                               <button
                                 key={o.name}
                                 disabled={!!o.problem}
                                 className={
                                   "pastelRoute " +
-                                  (idx === 0
-                                    ? "routeLime "
-                                    : idx === 1
-                                      ? "routeBlue "
-                                      : "routeLav ") +
+                                  cardTone +
                                   (selected ? "routeActive" : "")
                                 }
                                 onClick={() => {
                                   pick(o.name);
+                                  if (o.name !== "Business loan") {
+                                    resetLenderState();
+                                  }
                                   clearAgent();
+                                  pushEvent({
+                                    step: "3. Pick funding",
+                                    sourceService: routeDisplayName(o.name),
+                                    sourceType: "Simulated service",
+                                    action: "Selected funding route",
+                                    status:
+                                      o.name === "Business loan"
+                                        ? "waiting for consent"
+                                        : "completed",
+                                    simulatedTime: "T+0h",
+                                    summary:
+                                      o.name === "Business loan"
+                                        ? "Partner Loan selected (" +
+                                          money(x.gap) +
+                                          "). Explicit consent required before contacting Demo Lender A."
+                                        : "Selected " +
+                                          routeDisplayName(o.name) +
+                                          (x.gap
+                                            ? " (" +
+                                              money(x.gap) +
+                                              " · " +
+                                              money(o.fee) +
+                                              " fee · " +
+                                              o.hours +
+                                              "h ETA)."
+                                            : " (₹0 fee)."),
+                                    details:
+                                      isAdvance
+                                        ? "Limit remaining: " +
+                                          money(o.limit) +
+                                          " · Remaining after draw: " +
+                                          money(afterDraw)
+                                        : isInstant
+                                          ? "Accelerates eligible T+2 settlements only; ₹7,000 timely settlement is not double-counted."
+                                          : "Merchant-controlled funding selection.",
+                                  });
                                 }}
                               >
                                 <div>
                                   <div className="routeHead">
-                                    <strong>{o.name}</strong>
-                                    {idx === 1 && !o.problem && x.gap > 0 && (
-                                      <span className="limeBadge">Best rate</span>
+                                    <strong>{routeDisplayName(o.name)}</strong>
+                                    {!o.problem &&
+                                      x.gap > 0 &&
+                                      ((isInstant) ||
+                                        (isAdvance &&
+                                          !x.options.some(
+                                            (c) =>
+                                              c.name === "Instant settlement" &&
+                                              !c.problem,
+                                          ))) && (
+                                        <span className="limeBadge">Best rate</span>
+                                      )}
+                                    {isLoan && !o.problem && x.gap > 0 && (
+                                      <span className="consentMiniTag">
+                                        Consent required
+                                      </span>
                                     )}
                                   </div>
                                   <small>
                                     {o.problem
-                                      ? o.problem
-                                      : idx === 0
+                                      ? isAdvance
+                                        ? o.limit > 0
+                                          ? "Limit left: " +
+                                            money(o.limit) +
+                                            " (short of " +
+                                            money(x.gap) +
+                                            " gap)"
+                                          : "₹0 limit left · Unavailable"
+                                        : o.problem
+                                      : o.name === "Own funds"
                                         ? "₹0 fee · Zero borrowing"
-                                        : o.hours +
-                                          "h ETA · " +
-                                          money(o.fee) +
-                                          " fee · " +
-                                          money(x.gap + o.fee) +
-                                          " repay"}
+                                        : isInstant
+                                          ? "30m ETA · " +
+                                            money(o.fee) +
+                                            " fee (0.75%) · Eligible T+2 funds: " +
+                                            money(o.limit)
+                                          : o.hours +
+                                            "h ETA · " +
+                                            money(o.fee) +
+                                            " fee · " +
+                                            money(x.gap + o.fee) +
+                                            " repay"}
                                   </small>
+                                  {!o.problem && isAdvance && x.gap > 0 && (
+                                    <span className="limitMetaLine">
+                                      Limit left: {money(o.limit)} · After draw:{" "}
+                                      {money(afterDraw)}
+                                    </span>
+                                  )}
+                                  {!o.problem && isLoan && x.gap > 0 && (
+                                    <span className="limitMetaLine">
+                                      Up to {money(o.limit)} indicative limit ·
+                                      Demo Lender A
+                                    </span>
+                                  )}
                                 </div>
                                 <div className="routeRight">
                                   {!o.problem && (
@@ -3022,6 +3866,118 @@ function App() {
                               </button>
                             );
                           })}
+
+                          {/* Explicit Consent & Indicative Offer Panel for Partner Loan (Demo Lender A) */}
+                          {x.chosen?.name === "Business loan" && x.gap > 0 && (
+                            <div className="consentCard enter">
+                              <div className="consentHead">
+                                <span className="eyebrow">
+                                  <Lock />
+                                  Consented Lender Journey · Demo Lender A
+                                </span>
+                                <span className="simTagMicro">Simulated</span>
+                              </div>
+
+                              {lenderState.consentStatus === "idle" ||
+                              lenderState.consentStatus === "requested" ? (
+                                <>
+                                  <p className="consentBody">
+                                    Razorpay Capital Advance limit (
+                                    {money(x.advanceRemaining)}) does not cover the{" "}
+                                    {money(x.gap)} gap. Share synthetic 90-day
+                                    payment & settlement summaries and requested
+                                    amount ({money(x.gap)}) with{" "}
+                                    <strong>Demo Lender A</strong> for an
+                                    indicative offer?
+                                  </p>
+                                  <div className="consentActions">
+                                    <button
+                                      type="button"
+                                      className="primary barBtn"
+                                      onClick={grantLoanConsent}
+                                    >
+                                      Grant consent & check offer
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="soft barBtn"
+                                      onClick={declineLoanConsent}
+                                    >
+                                      Decline (use cash-only)
+                                    </button>
+                                  </div>
+                                </>
+                              ) : lenderState.consentStatus === "declined" ? (
+                                <p className="consentBody warnConsent">
+                                  Consent declined. Zero data was sent to Demo
+                                  Lender A. Choose{" "}
+                                  <strong>Use only my cash ({x.partial} units)</strong>{" "}
+                                  or pause this SKU below.
+                                </p>
+                              ) : lenderState.offerStatus === "received" ? (
+                                <>
+                                  <div className="offerTermsGrid">
+                                    <div>
+                                      <span>Indicative amount</span>
+                                      <strong>{money(x.gap)}</strong>
+                                    </div>
+                                    <div>
+                                      <span>Fee / APR (mock)</span>
+                                      <strong>
+                                        {money(x.chosen.fee)} (5% · ~18% APR)
+                                      </strong>
+                                    </div>
+                                    <div>
+                                      <span>Disbursal ETA</span>
+                                      <strong>{x.chosen.hours}h (before {x.deadline}h cutoff)</strong>
+                                    </div>
+                                  </div>
+                                  <small className="consentDisclaimer">
+                                    Mock terms from Demo Lender A (Consent{" "}
+                                    {lenderState.consentId}). Offer acceptance is
+                                    separate from final PO & RazorpayX payout
+                                    approval.
+                                  </small>
+                                  <div className="consentActions">
+                                    <button
+                                      type="button"
+                                      className="primary barBtn"
+                                      onClick={acceptLoanOffer}
+                                    >
+                                      <Check />
+                                      Accept loan offer
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="soft barBtn"
+                                      onClick={declineLoanOffer}
+                                    >
+                                      Decline offer
+                                    </button>
+                                  </div>
+                                </>
+                              ) : lenderState.offerStatus === "accepted" ? (
+                                <p className="consentBody okConsent">
+                                  <CheckCircle2 /> Offer accepted (Consent{" "}
+                                  {lenderState.consentId}). Proceed to Step 4 to
+                                  separately authorize PO & RazorpayX payout.
+                                </p>
+                              ) : (
+                                <p className="consentBody warnConsent">
+                                  {lenderState.offerStatus === "pending"
+                                    ? "Demo Lender A review is pending. Full replenishment cannot be placed on unconfirmed funds."
+                                    : lenderState.offerStatus === "late"
+                                      ? "Demo Lender A disbursal misses your " +
+                                        x.deadline +
+                                        "h cutoff. Full order blocked."
+                                      : lenderState.offerStatus === "declined"
+                                        ? "You declined the loan offer. No funds drawn."
+                                        : "Demo Lender A declined the enquiry. Full order blocked."}{" "}
+                                  Use cash-only ({x.partial} units) or pause SKU.
+                                </p>
+                              )}
+                            </div>
+                          )}
 
                           {x.gap > 0 && cashOnlyPlan && cashOnlyPlan.valid && (
                             <button
@@ -3062,6 +4018,7 @@ function App() {
                             </div>
                             <Pause />
                           </button>
+                          </div>
                         </div>
                       </div>
                     </section>
@@ -3108,16 +4065,28 @@ function App() {
                             <>
                               <div className="ledgerRow">
                                 <span>
-                                  {x.chosen.name} ({x.chosen.hours}h ETA)
+                                  {routeDisplayName(x.chosen.name)} ({x.chosen.hours}h ETA)
                                 </span>
                                 <strong>{money(x.gap)}</strong>
                               </div>
                               <div className="ledgerRow">
-                                <span>30-day repayment (incl. {money(fee)} fee)</span>
-                                <strong>{money(x.gap + fee)}</strong>
+                                <span>
+                                  {x.chosen.name === "Instant settlement"
+                                    ? "Instant settlement fee (0.75%)"
+                                    : "30-day repayment (incl. " + money(fee) + " fee)"}
+                                </span>
+                                <strong>
+                                  {x.chosen.name === "Instant settlement"
+                                    ? money(fee)
+                                    : money(x.gap + fee)}
+                                </strong>
                               </div>
                             </>
                           )}
+                          <div className="ledgerRow">
+                            <span>Execution rails</span>
+                            <strong>Commerce PO + RazorpayX Vendor Payout</strong>
+                          </div>
                           <div className="ledgerRow ledgerHighlight">
                             <span>Safety cash reserve</span>
                             <span className="limeBadge">
@@ -3134,11 +4103,11 @@ function App() {
                           <div className="routerChecks">
                             <div className="routerCheckRow">
                               <CheckCircle2 />
-                              <span>Inventory freshness verified</span>
+                              <span>Connected inventory freshness verified</span>
                             </div>
                             <div className="routerCheckRow">
                               <CheckCircle2 />
-                              <span>₹10,000 safety reserve protected</span>
+                              <span>₹10,000 RazorpayX reserve protected</span>
                             </div>
                             <div className="routerCheckRow">
                               <CheckCircle2 />
@@ -3149,22 +4118,36 @@ function App() {
                               </span>
                             </div>
                             <div className="routerCheckRow">
-                              <CheckCircle2 />
-                              <span>Zero silent execution (merchant signed)</span>
+                              {loanNeedsConsent ? <TriangleAlert /> : <CheckCircle2 />}
+                              <span>
+                                {loanNeedsConsent
+                                  ? "Demo Lender A consent & offer acceptance required"
+                                  : "Zero silent execution (merchant signed)"}
+                              </span>
                             </div>
                           </div>
 
                           <div className="approveStack">
-                            <button
-                              className="primary primaryLg full"
-                              disabled={!x.valid}
-                              onClick={approveOrder}
-                            >
-                              <Check />
-                              {x.gap
-                                ? "Approve simulated funding & place PO"
-                                : "Approve & place simulated PO"}
-                            </button>
+                            {loanNeedsConsent ? (
+                              <button
+                                className="primary primaryLg full"
+                                onClick={() => setStep(2)}
+                              >
+                                <Lock />
+                                Complete Partner Loan consent first
+                              </button>
+                            ) : (
+                              <button
+                                className="primary primaryLg full"
+                                disabled={!x.valid}
+                                onClick={approveOrder}
+                              >
+                                <Check />
+                                {x.gap
+                                  ? "Approve funding, PO & RazorpayX payout"
+                                  : "Approve PO & RazorpayX payout"}
+                              </button>
+                            )}
                             <div className="approveSubRow">
                               <button className="link" onClick={() => setStep(1)}>
                                 Edit quantity
@@ -3333,47 +4316,51 @@ function App() {
                         " · ₹10,000 safety reserve locked.",
                     },
                     {
-                      label: a.gap > 0 ? a.chosen?.name || "Funded" : "Cash allocated",
+                      label: a.gap > 0 && a.chosen ? routeDisplayName(a.chosen.name) : "Funds confirmed",
                       logText:
-                        a.gap > 0
+                        a.gap > 0 && a.chosen
                           ? "Allocated " +
                             money(a.total - a.gap) +
-                            " store funds + confirmed simulated " +
+                            " RazorpayX + Settlements + confirmed simulated " +
                             money(a.gap) +
-                            " " +
-                            a.chosen?.name +
+                            " via " +
+                            routeDisplayName(a.chosen.name) +
                             " (" +
-                            a.chosen?.hours +
+                            a.chosen.hours +
                             "h ETA, " +
-                            money(a.chosen?.fee || 0) +
+                            money(a.chosen.fee || 0) +
                             " fee)."
                           : "Allocated " +
                             money(a.total) +
-                            " strictly from store funds · ₹0 borrowing.",
+                            " strictly from RazorpayX + Settlements · ₹0 borrowing.",
                     },
                     {
-                      label: "PO placed",
+                      label: "PO + RazorpayX payout",
                       logText:
-                        "Dispatched " +
-                        o.number +
-                        " to Dew Supply Co. · " +
-                        a.q +
-                        " units reserved · " +
-                        a.lead +
-                        "-day transit started.",
+                        o.haltedAt === 3
+                          ? o.failureMode === "payout_failed"
+                            ? "RazorpayX Vendor Payout to Dew Supply Co. failed. Delivery gated until retried."
+                            : "RazorpayX Vendor Payout awaiting bank confirmation. Delivery gated until settled."
+                          : "Submitted " +
+                            o.number +
+                            " via Connected Commerce PO & settled " +
+                            money(a.total) +
+                            " via RazorpayX Vendor Payments.",
                     },
                     {
                       label: "Delivered · 7d tracked",
                       logText:
-                        "Delivered Day " +
-                        a.lead +
-                        " · Observed 7d demand (" +
-                        y.change +
-                        "% vs forecast) · Recalibrated next 7d target " +
-                        y.original +
-                        " → " +
-                        y.next +
-                        " units.",
+                        o.haltedAt === 4
+                          ? "Supplier delivery delayed in transit. Inventory & 7d outcome held until receipt."
+                          : "Delivered Day " +
+                            a.lead +
+                            " · Observed 7d demand (" +
+                            y.change +
+                            "% vs forecast) · Recalibrated next 7d target " +
+                            y.original +
+                            " → " +
+                            y.next +
+                            " units.",
                     },
                   ];
 
@@ -3469,18 +4456,34 @@ function App() {
                           <Terminal />
                           <span>Live agent execution log</span>
                           <small>
-                            Stage {stageNum}/4 {o.done ? "· Complete" : "· Running"}
+                            Stage {stageNum}/4{" "}
+                            {o.done
+                              ? "· Complete"
+                              : o.haltedAt
+                                ? "· Halted (Guardrail)"
+                                : "· Running"}
                           </small>
                         </div>
                         <div className="stageLogRows">
                           {stages.slice(0, stageNum).map((st, idx) => {
-                            const isLatestRunning = !o.done && idx + 1 === stageNum;
+                            const isLatestRunning =
+                              !o.done && !o.haltedAt && idx + 1 === stageNum;
+                            const isHaltedRow =
+                              !!o.haltedAt && idx + 1 === stageNum;
                             return (
-                              <div key={st.label} className="stageLogItem enter">
+                              <div
+                                key={st.label}
+                                className={
+                                  "stageLogItem enter" +
+                                  (isHaltedRow ? " stageLogHalted" : "")
+                                }
+                              >
                                 <span className="logBadge">0{idx + 1}</span>
                                 <span className="logText">{st.logText}</span>
                                 <span className="logState">
-                                  {isLatestRunning ? (
+                                  {isHaltedRow ? (
+                                    <TriangleAlert />
+                                  ) : isLatestRunning ? (
                                     <LoaderCircle className="spin" />
                                   ) : (
                                     <Check />
@@ -3491,6 +4494,36 @@ function App() {
                           })}
                         </div>
                       </div>
+
+                      {/* Halted Execution Recovery Guardrail */}
+                      {o.haltedAt && !o.done && (
+                        <div className="execHaltBox enter">
+                          <div>
+                            <strong>
+                              {o.haltedAt === 3
+                                ? o.failureMode === "payout_failed"
+                                  ? "RazorpayX Vendor Payout failed — delivery halted"
+                                  : "RazorpayX Vendor Payout pending — delivery gated"
+                                : "Supplier delivery delayed — outcome held"}
+                            </strong>
+                            <small>
+                              Guardrail active: inventory and recovered revenue
+                              are never reported until upstream payout & delivery
+                              succeed.
+                            </small>
+                          </div>
+                          <button
+                            type="button"
+                            className="primary barBtn"
+                            onClick={() => resolveOrderHalt(o.number)}
+                          >
+                            <RefreshCw />
+                            {o.haltedAt === 3
+                              ? "Retry payout (idempotent)"
+                              : "Confirm delayed delivery"}
+                          </button>
+                        </div>
+                      )}
 
                       {/* Counterfactual Showcase Body */}
                       {o.done && (
@@ -3523,23 +4556,58 @@ function App() {
 
                           <div className="navyRightCol">
                             <div className="cardTabBar">
+                              <button
+                                type="button"
+                                className="loopToggleBtn"
+                                aria-label={
+                                  outcomeLoopPaused
+                                    ? "Resume outcome tab cycle"
+                                    : "Pause outcome tab cycle"
+                                }
+                                title={
+                                  outcomeLoopPaused
+                                    ? "Resume auto-switch"
+                                    : "Pause auto-switch"
+                                }
+                                onClick={() => setOutcomeLoopPaused((v) => !v)}
+                              >
+                                {outcomeLoopPaused ? <Play /> : <Pause />}
+                              </button>
                               <div className="navyTabs" role="tablist" aria-label="Outcome details">
                                 {(["impact", "learning", "ledger"] as const).map(
-                                  (tab) => (
-                                    <button
-                                      key={tab}
-                                      role="tab"
-                                      aria-selected={outcomeTab === tab}
-                                      className={outcomeTab === tab ? "navyTabOn" : ""}
-                                      onClick={() => setOutcomeTab(tab)}
-                                    >
-                                      {tab === "impact"
-                                        ? "Impact"
-                                        : tab === "learning"
-                                          ? "Learning"
-                                          : "Ledger"}
-                                    </button>
-                                  ),
+                                  (tab) => {
+                                    const active = outcomeTab === tab;
+                                    return (
+                                      <button
+                                        key={tab}
+                                        role="tab"
+                                        aria-selected={active}
+                                        className={active ? "navyTabOn" : ""}
+                                        onClick={() => {
+                                          setOutcomeTab(tab);
+                                          setOutcomeLoopPaused(true);
+                                        }}
+                                      >
+                                        {tab === "impact"
+                                          ? "Impact"
+                                          : tab === "learning"
+                                            ? "Learning"
+                                            : "Ledger"}
+                                        {active && (
+                                          <span
+                                            key={"tab-prog-" + outcomeTab}
+                                            className={
+                                              "navyTabProgress" +
+                                              (outcomeLoopPaused
+                                                ? " pillProgPaused"
+                                                : "")
+                                            }
+                                            aria-hidden
+                                          />
+                                        )}
+                                      </button>
+                                    );
+                                  },
                                 )}
                               </div>
                             </div>
@@ -3811,9 +4879,11 @@ function App() {
             </span>
           </div>
 
-          <h3 className="evalSubhead">Switch scenario (7 test cases)</h3>
+          <h3 className="evalSubhead">Switch scenario (5 test cases)</h3>
           <div className="scenarioGrid">
-            {names.map((n, idx) => (
+            {[0, 1, 2, 4, 6].map((idx, pos) => {
+              const n = names[idx];
+              return (
               <button
                 key={n}
                 className={"option " + (s === idx ? "selected" : "")}
@@ -3824,19 +4894,109 @@ function App() {
                   setView("home");
                   qty("");
                   pick("");
+                  resetLenderState();
                   clearAgent();
                   setEvaluatorOpen(false);
                 }}
               >
                 <div>
                   <strong>
-                    {idx + 1}. {n}
+                    {pos + 1}. {n}
                   </strong>
                   <small>{reasons[idx]}</small>
                 </div>
                 {s === idx && <Check />}
               </button>
-            ))}
+              );
+            })}
+          </div>
+
+          <h3 className="evalSubhead">Ecosystem simulation controls</h3>
+          <div className="evalSimGrid">
+            <label className="evalToggleRow">
+              <input
+                type="checkbox"
+                checked={(l.laterSettlement || 0) > 0}
+                onChange={(e) => {
+                  const nextAmt = e.target.checked ? 28000 : 0;
+                  save((curr) => ({
+                    ...curr,
+                    l: { ...curr.l, laterSettlement: nextAmt },
+                  }));
+                  pick("");
+                  resetLenderState();
+                  pushEvent({
+                    step: "Evaluator",
+                    sourceService: "Razorpay Instant Settlements",
+                    sourceType: "Simulated service",
+                    action: nextAmt
+                      ? "Enabled ₹28,000 eligible T+2 settlements"
+                      : "Disabled T+2 instant settlement fixture",
+                    status: "completed",
+                    simulatedTime: "T+0h",
+                    summary: nextAmt
+                      ? "Added ₹28,000 eligible T+2 settlements (0.75% fee, 30m ETA) without double-counting ₹7,000 timely settlement."
+                      : "Restored default fixture (₹0 eligible later settlements).",
+                  });
+                }}
+              />
+              <div>
+                <strong>Conditional Instant Settlement (+₹28,000 T+2)</strong>
+                <small>
+                  Accelerates eligible later settlements at 0.75% (never
+                  double-counts ₹7,000 timely settlement)
+                </small>
+              </div>
+            </label>
+
+            <div className="evalSelectRow">
+              <span>Mock Lender A response</span>
+              <div className="evalPills">
+                {(
+                  [
+                    ["approved", "Approved"],
+                    ["pending", "Pending"],
+                    ["rejected", "Rejected"],
+                    ["late", "Late"],
+                  ] as const
+                ).map(([val, lbl]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    className={"evalChip" + (lenderMode === val ? " evalChipOn" : "")}
+                    onClick={() => {
+                      save((curr) => ({ ...curr, lenderMode: val }));
+                      resetLenderState();
+                    }}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="evalSelectRow">
+              <span>Execution failure test</span>
+              <div className="evalPills">
+                {(
+                  [
+                    ["none", "Normal"],
+                    ["payout_pending", "Payout pending"],
+                    ["payout_failed", "Payout failed"],
+                    ["delivery_delayed", "Delivery delayed"],
+                  ] as const
+                ).map(([val, lbl]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    className={"evalChip" + (execFailure === val ? " evalChipOn" : "")}
+                    onClick={() => save((curr) => ({ ...curr, execFailure: val }))}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           <h3 className="evalSubhead">Audit log ({log.length})</h3>
@@ -3860,6 +5020,179 @@ function App() {
           </div>
         </Modal>
       )}
+
+      {/* Sleek Bottom-Right Floating AI Bot Companion + Above-Icon Compact Pill / Expanded Activity Panel */}
+      <div
+        className={
+          "botCompanionDock" + (view === "flow" ? " botDockLifted" : "")
+        }
+        aria-live="polite"
+      >
+        {activityOpen ? (
+          <aside
+            className="activityPopover enter"
+            role="complementary"
+            aria-label="Agent Activity"
+          >
+            <div className="drawerHead">
+              <div>
+                <div className="drawerTitleRow">
+                  <Activity />
+                  <h3>Agent Activity</h3>
+                  <span className="simTagMicro">Simulated</span>
+                </div>
+                <small>RAY / Agent Studio · Proposed orchestration layer</small>
+              </div>
+              <button
+                type="button"
+                className="drawerCloseBtn"
+                aria-label="Close Agent Activity"
+                onClick={() => setActivityOpen(false)}
+              >
+                <X />
+              </button>
+            </div>
+
+            <div className="serviceChipsWrap" aria-label="Connected simulated services">
+              {[
+                "Magic Checkout",
+                "RazorpayX",
+                "Settlements",
+                "Capital",
+                "Connected Store",
+                "Demo Lender A",
+              ].map((svc) => (
+                <span key={svc} className="serviceChip">
+                  <span className="serviceChipDot" />
+                  {svc}
+                </span>
+              ))}
+            </div>
+
+            <div className="drawerEventList">
+              {events.map((ev) => {
+                const isExpanded = expandedEventId === ev.eventId;
+                const statusClass =
+                  ev.status === "completed"
+                    ? "evOk"
+                    : ev.status === "waiting for consent" || ev.status === "pending"
+                      ? "evWarn"
+                      : ev.status === "blocked" || ev.status === "failed"
+                        ? "evErr"
+                        : "evInfo";
+                return (
+                  <div key={ev.eventId} className="drawerEventCard">
+                    <button
+                      type="button"
+                      className="drawerEventBtn"
+                      onClick={() =>
+                        setExpandedEventId(isExpanded ? null : ev.eventId)
+                      }
+                    >
+                      <div className="evTopRow">
+                        <span className="evService">{ev.sourceService}</span>
+                        <span className={"evStatusPill " + statusClass}>
+                          {ev.status === "completed" ? (
+                            <Check />
+                          ) : ev.status === "blocked" || ev.status === "failed" ? (
+                            <XCircle />
+                          ) : (
+                            <Clock />
+                          )}
+                          {ev.status}
+                        </span>
+                      </div>
+                      <p className="evSummary">{ev.summary}</p>
+                      <div className="evMetaRow">
+                        <span className="evSourceTag">{ev.sourceType}</span>
+                        <span className="evClock">{ev.simulatedTime}</span>
+                        <ChevronDown
+                          className={"evChev" + (isExpanded ? " evChevOpen" : "")}
+                        />
+                      </div>
+                    </button>
+                    {isExpanded && (
+                      <div className="evDetailsBox enter">
+                        <div>
+                          <strong>Action:</strong> {ev.action} ({ev.step})
+                        </div>
+                        {ev.consentId && (
+                          <div>
+                            <strong>Consent ID:</strong> {ev.consentId}
+                          </div>
+                        )}
+                        {ev.details && <div>{ev.details}</div>}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </aside>
+        ) : (
+          !botBubbleHidden && (
+            <div className="botThoughtBubble botCompactPill enter">
+              <span
+                className="botCompactMain"
+                title={botThought.service + " · " + botThought.text}
+              >
+                {botThinking ? (
+                  <span className="thinkingDots" aria-hidden>
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                ) : (
+                  <span className="botLiveDot" />
+                )}
+                <span className="botCompactHeading">{botThought.service}</span>
+              </span>
+              <button
+                type="button"
+                className="botCompactIconBtn"
+                aria-label="Expand Agent Activity"
+                title="Expand Agent Activity"
+                onClick={() => setActivityOpen(true)}
+              >
+                <ArrowUpRight />
+              </button>
+              <button
+                type="button"
+                className="botCompactIconBtn"
+                aria-label="Close message box"
+                title="Close"
+                onClick={() => setBotBubbleHidden(true)}
+              >
+                <X />
+              </button>
+            </div>
+          )
+        )}
+
+        <button
+          type="button"
+          className={"botFabBtn" + (activityOpen ? " botFabOpen" : "")}
+          onClick={() => {
+            if (activityOpen) {
+              setActivityOpen(false);
+            } else if (botBubbleHidden) {
+              setBotBubbleHidden(false);
+            } else {
+              setActivityOpen(true);
+            }
+          }}
+          title={
+            activityOpen
+              ? "Close Agent Activity"
+              : botBubbleHidden
+                ? "Show AI Agent status"
+                : "Expand Agent Activity"
+          }
+          aria-label="Toggle Agent Activity"
+        >
+          <AgentBotAvatar thinking={botThinking} status={botThought.status} />
+        </button>
+      </div>
     </div>
   );
 }

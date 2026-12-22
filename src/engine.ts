@@ -110,11 +110,50 @@ export function forecast(history: number[]) {
     );
   return { ...fit(history), error: Math.ceil(sum(errors) / 14) };
 }
+export type AgentSourceType =
+  | "Decision engine"
+  | "Simulated service"
+  | "Live Gemini"
+  | "Fallback";
+
+export type AgentEventStatus =
+  | "processing"
+  | "completed"
+  | "waiting for consent"
+  | "pending"
+  | "blocked"
+  | "failed";
+
+export type AgentEvent = {
+  eventId: string;
+  scenarioId: number;
+  orderId?: string;
+  step: string;
+  sourceService: string;
+  sourceType: AgentSourceType;
+  action: string;
+  status: AgentEventStatus;
+  simulatedTime: string;
+  emittedAt: number;
+  summary: string;
+  details?: string;
+  consentId?: string;
+  parentEventId?: string;
+};
+
+export type LenderSimulationMode = "approved" | "pending" | "rejected" | "late";
+export type ExecutionFailureMode =
+  | "none"
+  | "payout_pending"
+  | "payout_failed"
+  | "delivery_delayed";
+
 export type Ledger = {
   advanceUsed?: number;
   loanUsed?: number;
   cash: number;
   settlement: number;
+  laterSettlement?: number;
   paused: number[];
   pending: number[];
   verified: boolean;
@@ -122,6 +161,7 @@ export type Ledger = {
 export const initial = (s: number): Ledger => ({
   cash: s === 1 ? 105000 : 30000,
   settlement: 7000,
+  laterSettlement: 0,
   paused: [],
   pending: [],
   verified: false,
@@ -157,6 +197,16 @@ export function plan(
     0,
     sum(dates.slice(0, lead)) - p.stock - (p.due < lead ? p.incoming : 0),
   );
+  const missed24h = stale
+    ? 0
+    : Math.max(
+        0,
+        sum(dates.slice(0, lead + 1)) -
+          p.stock -
+          (p.due < lead + 1 ? p.incoming : 0) -
+          missed,
+      );
+  const delayRisk24h = missed24h * price;
   const projected = Math.max(
     0,
     p.stock + (p.due < lead ? p.incoming : 0) - sum(dates.slice(0, lead)),
@@ -170,6 +220,7 @@ export function plan(
   const need = risk ? target : 0;
   const cash = Math.max(0, l.cash - reserve),
     settlement = deadline >= 6 ? l.settlement : 0;
+  const laterSettlement = Math.max(0, l.laterSettlement || 0);
   const available = cash + settlement;
   const affordable = Math.max(0, Math.floor((available - 500) / p.cost));
   const advance = Math.max(
@@ -184,6 +235,16 @@ export function plan(
     const funded = gap > 0;
     const candidates = [
       { name: "Own funds", limit: 0, hours: 0, fee: 0 },
+      ...(laterSettlement > 0
+        ? [
+            {
+              name: "Instant settlement",
+              limit: laterSettlement,
+              hours: 0.5,
+              fee: Math.ceil(gap * 0.0075),
+            },
+          ]
+        : []),
       {
         name: "Cash advance",
         limit: advance,
@@ -263,11 +324,16 @@ export function plan(
     hold,
     risk,
     missed,
+    missed24h,
+    delayRisk24h,
     target,
     need,
     suggested,
     cash,
     settlement,
+    laterSettlement,
+    advanceRemaining: advance,
+    loanRemaining: loan,
     available,
     partial,
     revenue: Math.min(result.q, need) * price,

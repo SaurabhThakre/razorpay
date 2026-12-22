@@ -161,3 +161,32 @@ test("worker routes natural-language what-if tools with server-verified math", a
     global.fetch = real;
   }
 });
+
+test("centralized 24h delay risk and remaining credit limits", () => {
+  const x0 = sample(0);
+  assert.equal(x0.missed24h, 16);
+  assert.equal(x0.delayRisk24h, 5600);
+  assert.equal(x0.revenue, 90300);
+  assert.equal(x0.advanceRemaining, 50000);
+  assert.equal(sample(2).advanceRemaining, 3000);
+  assert.equal(sample(2).loanRemaining, 70000);
+  assert.equal(sample(3).advanceRemaining, 0);
+  assert.equal(sample(6).delayRisk24h, 0);
+});
+
+test("conditional instant settlement avoids double counting timely settlement", () => {
+  // Default fixture: no eligible later settlement -> skipped cleanly
+  const xDefault = sample(0);
+  assert.equal(xDefault.laterSettlement, 0);
+  assert.equal(
+    xDefault.options.some((o) => o.name === "Instant settlement"),
+    false,
+  );
+  // With ₹28,000 eligible T+2 settlement -> accelerates ₹25,100 gap at 0.75% without double-counting ₹7,000
+  const xInstant = plan(0, 0, { ...initial(0), laterSettlement: 28000 });
+  assert.equal(xInstant.available, 27000);
+  assert.equal(xInstant.gap, 25100);
+  assert.equal(xInstant.chosen.name, "Instant settlement");
+  assert.equal(xInstant.chosen.fee, Math.ceil(25100 * 0.0075));
+  assert.equal(xInstant.chosen.hours, 0.5);
+});
