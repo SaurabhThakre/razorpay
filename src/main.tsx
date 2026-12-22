@@ -52,6 +52,8 @@ import {
   ReferenceLine,
 } from "recharts";
 import "./style.css";
+import { AgentPet, CompanionBubble, useAgentCompanion } from "./AgentCompanion";
+import { AgentActivity } from "./AgentActivity";
 import {
   initial,
   plan,
@@ -65,7 +67,6 @@ import {
   type Plan,
   type Ledger,
   type AgentEvent,
-  type AgentEventStatus,
   type AgentSourceType,
   type LenderSimulationMode,
   type ExecutionFailureMode,
@@ -554,49 +555,6 @@ function routeDisplayName(name: string): string {
   }
 }
 
-function AgentBotAvatar({
-  thinking,
-  status,
-}: {
-  thinking: boolean;
-  status: AgentEventStatus;
-}) {
-  const ringColor =
-    status === "waiting for consent" || status === "pending"
-      ? "#f59e0b"
-      : status === "blocked" || status === "failed"
-        ? "#ef4444"
-        : "#3366ff";
-  return (
-    <span
-      className={"botAvatarWrap" + (thinking ? " botThinking" : "")}
-      style={{ ["--bot-ring" as string]: ringColor }}
-      aria-hidden
-    >
-      <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
-        <defs>
-          <linearGradient id="botGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#3b82f6" />
-            <stop offset="100%" stopColor="#1d4ed8" />
-          </linearGradient>
-        </defs>
-        <line x1="18" y1="4" x2="18" y2="8.5" stroke="#93c5fd" strokeWidth="2.2" strokeLinecap="round" />
-        <circle cx="18" cy="3.5" r="2.2" fill="#7dd3fc" className="botAntennaDot" />
-        <rect x="4" y="8" width="28" height="23" rx="9" fill="url(#botGrad)" />
-        <rect x="8.5" y="13.5" width="19" height="11.5" rx="5.5" fill="#0f172a" />
-        <circle cx="14" cy="19.2" r="2.2" fill="#7dd3fc" className="botEye" />
-        <circle cx="22" cy="19.2" r="2.2" fill="#7dd3fc" className="botEye" />
-        <path
-          d="M15.2 22.8C16.6 23.8 19.4 23.8 20.8 22.8"
-          stroke="#93c5fd"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-        />
-      </svg>
-    </span>
-  );
-}
-
 type Order = {
   x: Plan;
   number: string;
@@ -785,24 +743,12 @@ function App() {
   const [heroPaused, setHeroPaused] = useState<boolean>(false);
   const [evaluatorOpen, setEvaluatorOpen] = useState<boolean>(false);
   const [activityOpen, setActivityOpen] = useState<boolean>(false);
-  const [expandedEventId, setExpandedEventId] = useState<string | null>(null);
-  const [botBubbleHidden, setBotBubbleHidden] = useState<boolean>(false);
-  const [botThinking, setBotThinking] = useState<boolean>(false);
-  const [botThought, setBotThought] = useState<{
-    service: string;
-    text: string;
-    status: AgentEventStatus;
-  }>({
-    service: "Razorpay Magic Checkout & Decision Engine",
-    text: "Connected · Monitoring 4 store SKUs",
-    status: "completed",
-  });
+  const [companionGeneration, setCompanionGeneration] = useState(0);
   const [lenderState, setLenderState] = useState<LenderState>({
     consentStatus: "idle",
     precheckStatus: "idle",
     offerStatus: "idle",
   });
-  const botTimerRef = useRef<number | null>(null);
   const eventSeqRef = useRef<number>(1);
   const [tourStep, setTourStep] = useState<number>(() => {
     try {
@@ -921,6 +867,7 @@ function App() {
 
   function startTour() {
     setEvaluatorOpen(false);
+    setActivityOpen(false);
     setView("home");
     const reduced =
       typeof window !== "undefined" &&
@@ -952,6 +899,8 @@ function App() {
       body: "Open Evaluator Controls anytime to test Own funds, Business loan, Limited cash, Low margin block, Delayed delivery, and Outdated stock, plus inspect live AI status & audit logs.",
     },
   ];
+
+  const guideActive = tourStep >= 0 && tourStep < tourItems.length;
 
   // Track spotlight target bounding box for the 3-step onboarding guide
   useEffect(() => {
@@ -1008,29 +957,6 @@ function App() {
     });
   }
 
-  function announceBot(
-    service: string,
-    action: string,
-    status: AgentEventStatus = "completed",
-  ) {
-    const badge =
-      status === "completed"
-        ? "Connected"
-        : status === "waiting for consent"
-          ? "Waiting for consent"
-          : status === "pending"
-            ? "Pending"
-            : status === "failed"
-              ? "Failed"
-              : status === "blocked"
-                ? "Guardrail active"
-                : "Running";
-    setBotThought({ service, text: badge + " · " + action, status });
-    setBotThinking(true);
-    if (botTimerRef.current) window.clearTimeout(botTimerRef.current);
-    botTimerRef.current = window.setTimeout(() => setBotThinking(false), 680);
-  }
-
   function pushEvent(
     ev: Omit<AgentEvent, "eventId" | "scenarioId" | "emittedAt">,
     scenarioOverride?: number,
@@ -1041,7 +967,7 @@ function App() {
       scenarioId: scenarioOverride ?? s,
       emittedAt: Date.now(),
     };
-    announceBot(ev.sourceService, ev.action, ev.status);
+
     save((curr) => ({
       ...curr,
       events: [newEv, ...curr.events].slice(0, 40),
@@ -1090,7 +1016,7 @@ function App() {
               details:
                 "No inventory update or recovered sales are reported while supplier payout is unconfirmed.",
             };
-            announceBot(ev.sourceService, ev.action, ev.status);
+
             return {
               ...curr,
               orders: curr.orders.map((o) =>
@@ -1122,7 +1048,7 @@ function App() {
               details:
                 "Outcome measurement only runs after verified warehouse receipt.",
             };
-            announceBot(ev.sourceService, ev.action, ev.status);
+
             return {
               ...curr,
               orders: curr.orders.map((o) =>
@@ -1160,7 +1086,7 @@ function App() {
               details:
                 "Inventory updated on simulated delivery; counterfactual demand verified.",
             };
-            announceBot(ev.sourceService, ev.action, "completed");
+
             return {
               ...curr,
               orders: curr.orders.map((o) =>
@@ -1237,7 +1163,7 @@ function App() {
                   details:
                     "PO generated in Connected Commerce; invoice payout executed via RazorpayX Vendor Payments.",
                 };
-          announceBot(stageEv.sourceService, stageEv.action, "completed");
+
           return {
             ...curr,
             orders: curr.orders.map((o) =>
@@ -1269,11 +1195,8 @@ function App() {
     resetLenderState();
     clearAgent();
     setEvaluatorOpen(false);
-    announceBot(
-      "Razorpay Magic Checkout & Decision Engine",
-      "Store state reset",
-      "completed",
-    );
+    setCompanionGeneration((n) => n + 1);
+    setActivityOpen(false);
   }
 
   function openHome() {
@@ -1400,6 +1323,18 @@ function App() {
   const p = x.p;
   const cashOnlyPlan = x.partial > 0 ? plan(id, s, l, x.partial) : null;
   const fee = x.chosen?.fee || 0;
+  const companion = useAgentCompanion(
+    {
+      view, step, plan: basePlan, ledger: l, orders,
+      loanNeedsConsent: basePlan.chosen?.name === "Business loan" &&
+        basePlan.gap > 0 && lenderState.offerStatus !== "accepted",
+    },
+    [companionGeneration, s, view, view === "flow" ? id : "", view === "flow" ? step : "", l.verified].join(":"),
+    events, busy, !!endpoint, guideActive,
+  );
+  const botThought = companion.frame;
+  const botThinking = !guideActive && botThought.status === "processing";
+
 
   // Auto-cycle Orders & Impact tabs (Impact -> Learning -> Ledger) every 4.5s once delivered
   const hasDoneOrder = orders.some((o) => o.done);
@@ -1693,7 +1628,7 @@ function App() {
             : poNumber + " delayed delivery arrived; resuming outcome tracking.",
         details: "Idempotent recovery: ledger balances were not duplicated.",
       };
-      announceBot(ev.sourceService, ev.summary, "completed");
+
       return {
         ...curr,
         orders: curr.orders.map((o) =>
@@ -1747,7 +1682,7 @@ function App() {
       details:
         "Explicit merchant sign-off recorded before funds draw, Commerce PO, or RazorpayX Vendor Payout.",
     };
-    announceBot(authEv.sourceService, authEv.action, "completed");
+
 
     save((curr) => ({
       ...curr,
@@ -1808,10 +1743,24 @@ function App() {
   function finishTimelineNow(poNumber: string) {
     save((curr) => {
       const target = curr.orders.find((o) => o.number === poNumber);
-      if (!target || target.done || target.haltedAt) return curr;
+      if (!target || target.done || target.haltedAt || (target.failureMode && target.failureMode !== "none")) return curr;
       const y = outcome(target.x);
+      const ev: AgentEvent = {
+        eventId: "evt-fast-" + Date.now() + "-" + eventSeqRef.current++,
+        scenarioId: curr.s,
+        orderId: poNumber,
+        step: "Orders",
+        sourceService: "Connected Commerce & Forecast Engine",
+        sourceType: "Decision engine",
+        action: "Delivery confirmed & 7d outcome calibrated",
+        status: "completed",
+        simulatedTime: "Day " + (target.x.lead + 7),
+        emittedAt: Date.now(),
+        summary: poNumber + " simulation advanced to confirmed delivery; " + money(y.revenue) + " projected recovered sales.",
+      };
       return {
         ...curr,
+        events: [ev, ...curr.events].slice(0, 40),
         orders: curr.orders.map((o) =>
           o.number === poNumber ? { ...o, stage: 4, done: true } : o,
         ),
@@ -2023,7 +1972,7 @@ function App() {
           ? "Live Gemini summarized server-verified numbers; model never authorizes payment."
           : "Local deterministic fallback active; numbers verified in browser engine.",
     };
-    announceBot(ev.sourceService, ev.summary, "completed");
+
     save((old) => ({
       ...old,
       events: [ev, ...old.events].slice(0, 40),
@@ -3059,8 +3008,17 @@ function App() {
                       onClick={() => {
                         update(
                           { verified: true },
-                          "Verified live stock for Daily Sunscreen (100 units).",
+                          "Verified simulated stock for Daily Sunscreen (100 units).",
                         );
+                        pushEvent({
+                          step: "1. Spot surge",
+                          sourceService: "Connected Commerce / Inventory",
+                          sourceType: "Simulated service",
+                          action: "Stock freshness verified",
+                          status: "completed",
+                          simulatedTime: "T+0h",
+                          summary: "Simulated inventory verified: 100 Daily Sunscreen units.",
+                        });
                         setStep(0);
                       }}
                     >
@@ -3882,9 +3840,10 @@ function App() {
                               lenderState.consentStatus === "requested" ? (
                                 <>
                                   <p className="consentBody">
-                                    Razorpay Capital Advance limit (
-                                    {money(x.advanceRemaining)}) does not cover the{" "}
-                                    {money(x.gap)} gap. Share synthetic 90-day
+                                    {x.advanceRemaining < x.gap
+                                      ? "Razorpay Capital Advance limit (" + money(x.advanceRemaining) + ") does not cover the " + money(x.gap) + " gap."
+                                      : "You selected the partner loan for the " + money(x.gap) + " gap instead of the available advance."}{" "}
+                                    Share synthetic 90-day
                                     payment & settlement summaries and requested
                                     amount ({money(x.gap)}) with{" "}
                                     <strong>Demo Lender A</strong> for an
@@ -4391,6 +4350,8 @@ function App() {
                           ) : (
                             <button
                               className="navySkipBtn"
+                              disabled={!!o.failureMode && o.failureMode !== "none"}
+                              title={o.failureMode && o.failureMode !== "none" ? "Let the configured failure simulation reach its guardrail" : "Fast-forward success simulation"}
                               onClick={() => finishTimelineNow(o.number)}
                             >
                               Skip
@@ -4586,6 +4547,18 @@ function App() {
                                         onClick={() => {
                                           setOutcomeTab(tab);
                                           setOutcomeLoopPaused(true);
+                                          pushEvent({
+                                            step: "Orders · " + tab,
+                                            sourceService: tab === "ledger" ? "Simulated order ledger" : "Forecast engine",
+                                            sourceType: "Decision engine",
+                                            orderId: o.number,
+                                            action: tab === "ledger" ? "Reviewing settled order ledger" : tab === "learning" ? "Reviewing forecast calibration" : "Reviewing measured replenishment impact",
+                                            status: "completed",
+                                            simulatedTime: "Day " + (a.lead + 7),
+                                            summary: tab === "learning" ? "Next 7-day demand target: " + y.original + " → " + y.next + " units." :
+                                              tab === "ledger" ? "Simulated supplier invoice: " + money(a.total) + "; financing fee: " + money(a.chosen?.fee || 0) + "." :
+                                              "Simulated" + " recovered sales: " + money(y.revenue) + "; " + y.extra + " extra units sold.",
+                                          });
                                         }}
                                       >
                                         {tab === "impact"
@@ -4758,7 +4731,7 @@ function App() {
       </main>
 
       {/* 3-Step Interactive Spotlight Onboarding Guide (with macOS Minimize/Restore Genie Animation) */}
-      {tourStep >= 0 && tourStep < tourItems.length && (
+      {guideActive && (
         <div
           className={"tourLayer" + (tourAnim === "closing" ? " tourClosing" : "")}
           role="dialog"
@@ -4889,6 +4862,7 @@ function App() {
                 className={"option " + (s === idx ? "selected" : "")}
                 onClick={() => {
                   save(start(idx));
+                  setCompanionGeneration((n) => n + 1);
                   select(0);
                   setStep(0);
                   setView("home");
@@ -5021,176 +4995,47 @@ function App() {
         </Modal>
       )}
 
-      {/* Sleek Bottom-Right Floating AI Bot Companion + Above-Icon Compact Pill / Expanded Activity Panel */}
+      {/* Compact animated agent companion, overlaid without reserving page layout. */}
       <div
         className={
           "botCompanionDock" + (view === "flow" ? " botDockLifted" : "")
         }
-        aria-live="polite"
       >
-        {activityOpen ? (
-          <aside
-            className="activityPopover enter"
-            role="complementary"
-            aria-label="Agent Activity"
-          >
-            <div className="drawerHead">
-              <div>
-                <div className="drawerTitleRow">
-                  <Activity />
-                  <h3>Agent Activity</h3>
-                  <span className="simTagMicro">Simulated</span>
-                </div>
-                <small>RAY / Agent Studio · Proposed orchestration layer</small>
-              </div>
-              <button
-                type="button"
-                className="drawerCloseBtn"
-                aria-label="Close Agent Activity"
-                onClick={() => setActivityOpen(false)}
-              >
-                <X />
-              </button>
-            </div>
-
-            <div className="serviceChipsWrap" aria-label="Connected simulated services">
-              {[
-                "Magic Checkout",
-                "RazorpayX",
-                "Settlements",
-                "Capital",
-                "Connected Store",
-                "Demo Lender A",
-              ].map((svc) => (
-                <span key={svc} className="serviceChip">
-                  <span className="serviceChipDot" />
-                  {svc}
-                </span>
-              ))}
-            </div>
-
-            <div className="drawerEventList">
-              {events.map((ev) => {
-                const isExpanded = expandedEventId === ev.eventId;
-                const statusClass =
-                  ev.status === "completed"
-                    ? "evOk"
-                    : ev.status === "waiting for consent" || ev.status === "pending"
-                      ? "evWarn"
-                      : ev.status === "blocked" || ev.status === "failed"
-                        ? "evErr"
-                        : "evInfo";
-                return (
-                  <div key={ev.eventId} className="drawerEventCard">
-                    <button
-                      type="button"
-                      className="drawerEventBtn"
-                      onClick={() =>
-                        setExpandedEventId(isExpanded ? null : ev.eventId)
-                      }
-                    >
-                      <div className="evTopRow">
-                        <span className="evService">{ev.sourceService}</span>
-                        <span className={"evStatusPill " + statusClass}>
-                          {ev.status === "completed" ? (
-                            <Check />
-                          ) : ev.status === "blocked" || ev.status === "failed" ? (
-                            <XCircle />
-                          ) : (
-                            <Clock />
-                          )}
-                          {ev.status}
-                        </span>
-                      </div>
-                      <p className="evSummary">{ev.summary}</p>
-                      <div className="evMetaRow">
-                        <span className="evSourceTag">{ev.sourceType}</span>
-                        <span className="evClock">{ev.simulatedTime}</span>
-                        <ChevronDown
-                          className={"evChev" + (isExpanded ? " evChevOpen" : "")}
-                        />
-                      </div>
-                    </button>
-                    {isExpanded && (
-                      <div className="evDetailsBox enter">
-                        <div>
-                          <strong>Action:</strong> {ev.action} ({ev.step})
-                        </div>
-                        {ev.consentId && (
-                          <div>
-                            <strong>Consent ID:</strong> {ev.consentId}
-                          </div>
-                        )}
-                        {ev.details && <div>{ev.details}</div>}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </aside>
+        {activityOpen && !guideActive ? (
+          <AgentActivity
+            context={{
+              view, step, plan: basePlan, ledger: l,
+              catalogCount: products.length,
+              staleCount: list.filter(item => item.stale).length,
+              attentionCount: attention.length,
+              loanOfferStatus: lenderState.offerStatus,
+              consentStatus: lenderState.consentStatus,
+            }}
+            events={events}
+            orders={orders}
+            frame={botThought}
+            frameVisible={companion.visible}
+            onClose={() => setActivityOpen(false)}
+          />
         ) : (
-          !botBubbleHidden && (
-            <div className="botThoughtBubble botCompactPill enter">
-              <span
-                className="botCompactMain"
-                title={botThought.service + " · " + botThought.text}
-              >
-                {botThinking ? (
-                  <span className="thinkingDots" aria-hidden>
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                ) : (
-                  <span className="botLiveDot" />
-                )}
-                <span className="botCompactHeading">{botThought.service}</span>
-              </span>
-              <button
-                type="button"
-                className="botCompactIconBtn"
-                aria-label="Expand Agent Activity"
-                title="Expand Agent Activity"
-                onClick={() => setActivityOpen(true)}
-              >
-                <ArrowUpRight />
-              </button>
-              <button
-                type="button"
-                className="botCompactIconBtn"
-                aria-label="Close message box"
-                title="Close"
-                onClick={() => setBotBubbleHidden(true)}
-              >
-                <X />
-              </button>
-            </div>
+          companion.visible && (
+            <CompanionBubble
+              frame={botThought}
+              onOpen={() => setActivityOpen(true)}
+              onClose={companion.dismiss}
+            />
           )
         )}
-
         <button
           type="button"
-          className={"botFabBtn" + (activityOpen ? " botFabOpen" : "")}
-          onClick={() => {
-            if (activityOpen) {
-              setActivityOpen(false);
-            } else if (botBubbleHidden) {
-              setBotBubbleHidden(false);
-            } else {
-              setActivityOpen(true);
-            }
-          }}
-          title={
-            activityOpen
-              ? "Close Agent Activity"
-              : botBubbleHidden
-                ? "Show AI Agent status"
-                : "Expand Agent Activity"
-          }
-          aria-label="Toggle Agent Activity"
+          className={"agentPetButton" + (activityOpen && !guideActive ? " agentPetButtonOpen" : "")}
+          disabled={guideActive}
+          onClick={() => setActivityOpen((open) => !open)}
+          title={guideActive ? "Agent messages paused during guide" : activityOpen ? "Close Agent Activity" : "Open Agent Activity"}
+          aria-label={guideActive ? "Agent messages paused during guide" : activityOpen ? "Close Agent Activity" : "Open Agent Activity"}
+          aria-expanded={activityOpen && !guideActive}
         >
-          <AgentBotAvatar thinking={botThinking} status={botThought.status} />
+          <AgentPet pose={guideActive || activityOpen ? "idle" : companion.visible ? botThought.pose : (botThinking ? botThought.pose : "idle")} />
         </button>
       </div>
     </div>
