@@ -632,25 +632,47 @@ h3 {
   gap: 10px;
 }
 
-.catalogJumpPill {
-  background: #eef4ff;
-  border: 1px solid #d5e2fc;
-  color: var(--cobalt);
-  padding: 6px 12px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 700;
+.catalogScrollCue {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+  margin-bottom: -6px;
 }
 
-.catalogJumpPill:hover {
-  background: #e1ecff;
-  transform: translateY(1px);
+.catalogScrollBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  border: 0;
+  color: var(--cobalt);
+  padding: 4px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  animation: catalogFloat 2.4s ease-in-out infinite;
+  transition: opacity 0.18s ease, color 0.18s ease;
+}
+
+.catalogScrollBtn:hover {
+  color: #1d4ed8;
+  opacity: 0.9;
 }
 
 .downChev {
-  width: 14px !important;
-  height: 14px !important;
+  width: 15px !important;
+  height: 15px !important;
   transform: rotate(90deg);
+}
+
+@keyframes catalogFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
 }
 
 .aiStatusPill {
@@ -940,14 +962,57 @@ h3 {
 }
 
 /* Clean White Hero Surface (No Dots) + Subtle AI Shimmer Border */
+.heroCarouselSection {
+  position: relative;
+}
+
 .heroBand {
   position: relative;
   border-radius: 28px;
-  padding: 34px 38px 26px;
+  padding: 32px 38px;
   background: linear-gradient(125deg, #ffffff 0%, #f9fbff 60%, #f5f7ff 100%);
   border: 1.5px solid #dce6fa;
   box-shadow: 0 22px 52px -26px rgba(24, 48, 120, 0.15);
-  overflow: hidden;
+}
+
+.heroBandAmber {
+  background: linear-gradient(125deg, #fffdf7 0%, #fff7e6 48%, #ffffff 100%);
+  border-color: #f6d58e;
+  box-shadow: 0 22px 52px -24px rgba(180, 83, 9, 0.14);
+}
+
+.amberShimmerCard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.8px;
+  background: linear-gradient(
+    110deg,
+    transparent 24%,
+    rgba(217, 119, 6, 0.4) 45%,
+    rgba(245, 158, 11, 0.55) 55%,
+    transparent 76%
+  );
+  background-size: 240% 100%;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: shimmerSweep 5s linear infinite;
+}
+
+.heroCornerHint {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  z-index: 20;
+}
+
+.heroCornerHint .hintPopup {
+  width: 290px;
 }
 
 .heroBandWarn {
@@ -1014,6 +1079,153 @@ h3 {
   border-color: #fad7c4 !important;
 }
 
+.heroGaugeAmber {
+  background: #fffaf0 !important;
+  border-color: #f8dfa9 !important;
+}
+
+.amberEyebrow,
+.amberInk {
+  color: #b45309 !important;
+}
+
+.amberBeacon {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d97706;
+  box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.45);
+  animation: warnPulse 2s infinite;
+  display: inline-block;
+}
+
+/* Calm "Rest & Glide" Hero Card Deck (rests still for 5.5s, then smoothly glides) */
+.heroDeckViewport {
+  position: relative;
+  overflow-x: clip;
+  overflow-y: visible;
+  padding: 6px 2px 18px;
+  margin: -6px -2px -18px;
+}
+
+.heroDeckLayer {
+  width: 100%;
+  will-change: transform, opacity;
+}
+
+.deckExitLeft {
+  position: absolute;
+  top: 6px;
+  left: 2px;
+  right: 2px;
+  pointer-events: none;
+  animation: heroDeckOutLeft 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.deckEnterRight {
+  animation: heroDeckInRight 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes heroDeckOutLeft {
+  from {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  to {
+    transform: translate3d(-104%, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes heroDeckInRight {
+  from {
+    transform: translate3d(104%, 0, 0);
+    opacity: 0.25;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+.pillStatusDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.dotCoral {
+  background: #ea580c;
+}
+
+.dotAmber {
+  background: #d97706;
+}
+
+.heroCarouselControls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.carouselDots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.carouselPill {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid #e4dccf;
+  color: var(--muted);
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.carouselPill:hover {
+  border-color: #b7c8fb;
+  color: var(--ink);
+}
+
+.carouselPillOn {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+.carouselPillProgress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.88);
+  transform-origin: left center;
+  animation: heroPillTimer 5.5s linear forwards;
+  pointer-events: none;
+}
+
+.carouselPillProgress.pillProgPaused {
+  animation-play-state: paused;
+}
+
+@keyframes heroPillTimer {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 .aiShimmerCard::before {
   content: "";
   position: absolute;
@@ -1051,8 +1263,6 @@ h3 {
   grid-template-columns: 230px 1fr 225px;
   gap: 34px;
   align-items: center;
-  padding-bottom: 28px;
-  border-bottom: 1px solid rgba(20, 31, 66, 0.07);
 }
 
 .heroGaugeCard {
@@ -1149,7 +1359,18 @@ h3 {
 .heroProductStage .picLg {
   position: relative;
   z-index: 1;
-  animation: float 5.5s ease-in-out infinite;
+  animation: heroProductFloat 2.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes heroProductFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-1deg);
+  }
+  50% {
+    transform: translate3d(0, -11px, 0) rotate(1.5deg);
+  }
 }
 
 .floatingTag {
@@ -1275,12 +1496,14 @@ h3 {
   color: #64748b;
 }
 
-/* Open 4-Step Strip */
+/* Open 4-Step Strip (Outside the Hero Alert Card) */
 .planzoSteps {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
-  padding-top: 22px;
+  margin-top: 14px;
+  padding: 10px 4px 2px;
+  border-top: 1px solid rgba(20, 31, 66, 0.07);
 }
 
 .planzoStepWrap {
@@ -1924,23 +2147,26 @@ h3 {
 
 .cornerHint {
   position: absolute;
-  top: -11px;
-  right: -11px;
+  top: -13px;
+  right: 14px;
   z-index: 20;
 }
 
 .cornerHint .hintBtn {
-  width: 28px;
-  height: 28px;
+  width: auto;
+  height: auto;
+  padding: 5px 11px;
   background: #ffffff;
   border: 1px solid #d5e2fc;
-  color: var(--cobalt);
-  box-shadow: 0 4px 12px rgba(20, 31, 66, 0.14);
+  color: #364766;
+  font-size: 12px;
+  box-shadow: 0 4px 12px rgba(20, 31, 66, 0.1);
 }
 
 .cornerHint .hintBtn:hover {
   background: #eef4ff;
   border-color: #9cb6fb;
+  color: var(--cobalt);
 }
 
 /* Animated Signals -> AI Hub -> Action Flow */
@@ -2227,7 +2453,31 @@ h3 {
   margin-bottom: 14px;
 }
 
+.loopToggleBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid #d5dff2;
+  color: var(--ink);
+  padding: 0;
+  flex: none;
+}
+
+.loopToggleBtn:hover {
+  border-color: #9cb6fb;
+  color: var(--cobalt);
+  background: #f4f7ff;
+}
+
+.loopToggleBtn svg {
+  width: 13px;
+  height: 13px;
+}
+
 .chipBtn {
+  position: relative;
+  overflow: hidden;
   background: #f4f7fd;
   border: 1px solid transparent;
   border-radius: 999px;
@@ -2240,6 +2490,27 @@ h3 {
   background: #eaf0ff;
   border-color: #9bb5ff;
   color: var(--cobalt);
+}
+
+.chipCycling::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2.5px;
+  width: 100%;
+  background: var(--cobalt);
+  transform-origin: left center;
+  animation: chipTimer 1.5s linear forwards;
+}
+
+@keyframes chipTimer {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 .legend {
@@ -2449,6 +2720,13 @@ h3 {
   gap: 12px;
   box-shadow: 0 18px 42px -12px rgba(20, 31, 66, 0.24);
   z-index: 35;
+}
+
+.barLeftGroup {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
 }
 
 .barSummary {

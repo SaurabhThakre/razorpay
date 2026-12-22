@@ -618,6 +618,12 @@ function App() {
   const [route, pick] = useState<string>("");
   const [filter, choose] = useState<number>(0);
   const [outcomeTab, setOutcomeTab] = useState<"impact" | "learning" | "ledger">("impact");
+  const [sizeLoopPaused, setSizeLoopPaused] = useState<boolean>(false);
+  const [sizePreviewIdx, setSizePreviewIdx] = useState<number>(0);
+  const [heroSlideIdx, setHeroSlideIdx] = useState<number>(0);
+  const [heroPrevIdx, setHeroPrevIdx] = useState<number | null>(null);
+  const [heroPaused, setHeroPaused] = useState<boolean>(false);
+  const [heroHovering, setHeroHovering] = useState<boolean>(false);
   const [evaluatorOpen, setEvaluatorOpen] = useState<boolean>(false);
   const [tourStep, setTourStep] = useState<number>(() => {
     try {
@@ -914,13 +920,76 @@ function App() {
 
   const list = products.map(({ id: pid }) => plan(pid, s, l));
   const attention = list.filter((item) => item.risk || item.stale);
-  const heroAlert =
-    list[0].risk || list[0].stale ? list[0] : attention[0] || null;
+  const safeSlideIdx = attention.length > 0 ? heroSlideIdx % attention.length : 0;
+  const heroAlert = attention[safeSlideIdx] || null;
+  const prevHeroAlert =
+    heroPrevIdx !== null && attention.length > 1
+      ? attention[heroPrevIdx % attention.length]
+      : null;
 
-  const x = plan(id, s, l, q === "" ? undefined : Number(q), route);
+  // Calm "Rest & Glide" card deck: rests still for 5.5s, then smoothly glides to next attention SKU
+  useEffect(() => {
+    if (view !== "home" || heroPaused || heroHovering || attention.length < 2)
+      return;
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    const timer = window.setTimeout(() => {
+      setHeroPrevIdx(safeSlideIdx);
+      setHeroSlideIdx((safeSlideIdx + 1) % attention.length);
+    }, 5500);
+    return () => window.clearTimeout(timer);
+  }, [view, heroPaused, heroHovering, safeSlideIdx, attention.length, s]);
+
+  useEffect(() => {
+    if (heroPrevIdx === null) return;
+    const clear = window.setTimeout(() => setHeroPrevIdx(null), 740);
+    return () => window.clearTimeout(clear);
+  }, [heroPrevIdx, heroSlideIdx]);
+
+  function goHeroSlide(targetIdx: number) {
+    if (targetIdx === safeSlideIdx || attention.length < 2) return;
+    setHeroPrevIdx(safeSlideIdx);
+    setHeroSlideIdx(targetIdx);
+  }
+
+  const basePlan = plan(id, s, l, q === "" ? undefined : Number(q), route);
+  const sizePresets: number[] = [];
+  if (basePlan.need > 0) sizePresets.push(basePlan.need);
+  if (basePlan.partial > 0 && basePlan.partial < basePlan.need) sizePresets.push(basePlan.partial);
+  if (basePlan.need > 180 && !sizePresets.includes(180)) sizePresets.push(180);
+
+  const activePreviewQ =
+    view === "flow" && step === 1 && q === "" && !sizeLoopPaused && sizePresets.length >= 2
+      ? sizePresets[sizePreviewIdx % sizePresets.length]
+      : undefined;
+
+  const x =
+    activePreviewQ !== undefined
+      ? plan(id, s, l, activePreviewQ, route)
+      : basePlan;
   const p = x.p;
   const cashOnlyPlan = x.partial > 0 ? plan(id, s, l, x.partial) : null;
   const fee = x.chosen?.fee || 0;
+
+  // Auto-cycle the 2. Size order preset tabs every 1.5s without overwriting the merchant's committed quantity
+  useEffect(() => {
+    if (view !== "flow" || step !== 1 || q !== "" || sizeLoopPaused || !basePlan.risk || sizePresets.length < 2) {
+      return;
+    }
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    const timer = window.setTimeout(() => {
+      setSizePreviewIdx((idx) => (idx + 1) % sizePresets.length);
+    }, 1500);
+
+    return () => window.clearTimeout(timer);
+  }, [view, step, q, sizeLoopPaused, sizePreviewIdx, basePlan.risk, id, s]);
 
   const dailyUnitsNow = products.reduce(
     (acc, item) => acc + Math.round(sum(item.history.slice(-3)) / 3),
@@ -947,8 +1016,19 @@ function App() {
   const storeUplift = Math.round(((dailyUnitsNow - priorDailyUnits) / Math.max(1, priorDailyUnits)) * 100);
   const usablePct = l.cash > 0 ? Math.round((usableCashNow / l.cash) * 100) : 0;
   const settlementTimely = l.settlement > 0 && (heroAlert ? heroAlert.deadline >= 6 : true);
+  const missedIfDelay1d = heroAlert
+    ? Math.max(
+        0,
+        sum(heroAlert.dates.slice(0, heroAlert.lead + 1)) -
+          heroAlert.p.stock -
+          (heroAlert.p.due < heroAlert.lead + 1 ? heroAlert.p.incoming : 0) -
+          heroAlert.missed,
+      )
+    : 0;
+  const delay1dRisk = missedIfDelay1d * (heroAlert?.price || 0);
 
-  function editQuantity(val: string) {
+  function editQuantity(val: string, fromAuto = false) {
+    if (!fromAuto) setSizeLoopPaused(true);
     qty(val);
     pick("");
     clearAgent();
@@ -1307,6 +1387,263 @@ function App() {
     { num: 4, title: "4. Approve", sub: "Review & place", icon: <IconApprove size={38} /> },
   ];
 
+  function renderHeroSlide(slide: Plan, animClass: string) {
+    const slideMissed1d = Math.max(
+      0,
+      sum(slide.dates.slice(0, slide.lead + 1)) -
+        slide.p.stock -
+        (slide.p.due < slide.lead + 1 ? slide.p.incoming : 0) -
+        slide.missed,
+    );
+    const slideDelayRisk = slideMissed1d * slide.price;
+    const isUrgent = slide.stale || !slide.suggested || slide.deadline < 24;
+
+    return (
+      <div
+        className={
+          "heroBand " +
+          (isUrgent
+            ? "heroBandWarn warnShimmerCard "
+            : "heroBandAmber amberShimmerCard ") +
+          animClass
+        }
+      >
+        {!slide.stale && slide.valid && (
+          <span
+            className="heroCornerHint"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Hint
+              placement="bottom"
+              title={
+                slideDelayRisk > 0
+                  ? "1-day delay risk math"
+                  : "7-day coverage math"
+              }
+              text={
+                slideDelayRisk > 0
+                  ? "Sales jumped from " +
+                    slide.p.base +
+                    " to " +
+                    slide.p.recent +
+                    "/day (+" +
+                    slide.uplift +
+                    "%). Your " +
+                    slide.p.stock +
+                    " units last " +
+                    slide.stockout.toFixed(1) +
+                    " days (~" +
+                    Math.round(slide.stockout * 24) +
+                    "h), minus " +
+                    slide.lead +
+                    " days (" +
+                    slide.lead * 24 +
+                    "h) delivery = " +
+                    Math.max(0, slide.deadline) +
+                    "h left. Delaying 24h pushes arrival to Day " +
+                    (slide.lead + 1) +
+                    ", missing ~" +
+                    slideMissed1d +
+                    " units × " +
+                    money(slide.price) +
+                    " = " +
+                    money(slideDelayRisk) +
+                    " lost sales."
+                  : slide.p.name +
+                    " has " +
+                    slide.stockout.toFixed(1) +
+                    " days left with a " +
+                    slide.lead +
+                    "-day supplier lead (" +
+                    slide.deadline +
+                    "h window). Ordering " +
+                    slide.suggested +
+                    " units × " +
+                    money(slide.price) +
+                    " covers " +
+                    money(slide.revenue) +
+                    " in 7-day sales using own funds."
+              }
+            />
+          </span>
+        )}
+        <div className="proactiveHero">
+        <div className="heroProductStage">
+          <div className="productGlow" />
+          <Pic id={slide.p.id} large />
+          <span className={"floatingTag " + statusTone(slide)}>
+            {slide.stale
+              ? "48h old sync"
+              : !slide.suggested
+                ? "Margin hold"
+                : "+" + slide.uplift + "% surge"}
+          </span>
+        </div>
+
+        <div className="heroCopy">
+          <div className="heroMetaRow">
+            <span className={"eyebrow " + (isUrgent ? "warnEyebrow" : "amberEyebrow")}>
+              <span className={isUrgent ? "warnBeacon" : "amberBeacon"} />
+              {slide.stale
+                ? "Freshness guardrail · Action required"
+                : !slide.suggested
+                  ? "Margin guardrail · Order held"
+                  : isUrgent
+                    ? "Urgent stockout warning · " + slide.p.name
+                    : "Upcoming restock alert · " + slide.p.name}
+            </span>
+            <span className={"pill " + statusTone(slide)}>
+              {statusLabel(slide)}
+            </span>
+          </div>
+
+          <h2 className="heroHeadline">
+            {slide.stale ? (
+              <>Verify stock before ordering.</>
+            ) : !slide.suggested ? (
+              <>Order held to protect margin.</>
+            ) : slide.p.id === 0 ? (
+              <>
+                Your bestseller is{" "}
+                <span className="underlineWord">
+                  running out.
+                  <BrushUnderline />
+                </span>
+              </>
+            ) : (
+              <>
+                {slide.p.name} needs{" "}
+                <span className="underlineWord">
+                  restocking.
+                  <BrushUnderline color="#f59e0b" />
+                </span>
+              </>
+            )}
+          </h2>
+
+          {(slide.stale || !slide.suggested) && (
+            <p className="heroSubline">
+              {slide.stale
+                ? "Sales jumped +60%, but your stock count is 2 days old."
+                : "Promo price (" +
+                  money(slide.price) +
+                  ") is below unit cost. Approval blocked."}
+            </p>
+          )}
+
+          <div className="inlineStats">
+            <div>
+              <strong className={isUrgent ? "warnInk" : "amberInk"}>
+                +{slide.uplift}%
+              </strong>
+              <span>Sales velocity</span>
+            </div>
+            <div className="statDivider" />
+            <div>
+              <strong className={isUrgent ? "warnInk" : "amberInk"}>
+                {slide.deadline <= 0 ? "0h (Now)" : slide.deadline + "h left"}
+              </strong>
+              <span>Order cutoff</span>
+            </div>
+            <div className="statDivider" />
+            <div>
+              <strong className="cobaltText">
+                {slide.valid
+                  ? slideDelayRisk > 0
+                    ? money(slideDelayRisk)
+                    : money(slide.revenue)
+                  : slide.stale
+                    ? "Blocked"
+                    : money(slide.gain)}
+              </strong>
+              <span>
+                {slide.valid
+                  ? slideDelayRisk > 0
+                    ? "1-day delay risk"
+                    : "7-day sales covered"
+                  : "Guardrail"}
+              </span>
+            </div>
+          </div>
+
+          <div className="heroCtaGroup">
+            <button
+              className="primary primaryLg"
+              onClick={(e) => {
+                e.stopPropagation();
+                openProductFlow(slide.p.id, 0);
+              }}
+            >
+              {slide.stale ? "Verify stock & review" : "Review replenishment"}
+              <ArrowRight />
+            </button>
+          </div>
+        </div>
+
+        {/* Right Zone: Live Stockout Radar Gauge */}
+        <div
+          className={
+            "heroGaugeCard " + (isUrgent ? "heroGaugeWarn" : "heroGaugeAmber")
+          }
+          aria-hidden
+        >
+          <div className="gaugeRingWrap">
+            <svg viewBox="0 0 120 120" className="gaugeSvg">
+              <circle
+                cx="60"
+                cy="60"
+                r="48"
+                fill="none"
+                stroke={isUrgent ? "#fde4d6" : "#fdecc8"}
+                strokeWidth="10"
+              />
+              <circle
+                cx="60"
+                cy="60"
+                r="48"
+                fill="none"
+                stroke={isUrgent ? "#ea580c" : "#d97706"}
+                strokeWidth="10"
+                strokeLinecap="round"
+                strokeDasharray="301.6"
+                strokeDashoffset={
+                  slide.deadline <= 0
+                    ? 255
+                    : Math.max(
+                        55,
+                        Math.min(240, 301.6 - (slide.deadline / 72) * 240),
+                      )
+                }
+                className="gaugeArc"
+              />
+            </svg>
+            <div className="gaugeCenter">
+              <strong className={isUrgent ? "warnInk" : "amberInk"}>
+                {slide.stale
+                  ? "48h"
+                  : slide.deadline <= 0
+                    ? "0h"
+                    : slide.deadline + "h"}
+              </strong>
+              <span>{slide.stale ? "stale" : "cutoff"}</span>
+            </div>
+          </div>
+          <div className="gaugeMeta">
+            <div className="gaugeRow">
+              <span>Stockout</span>
+              <strong>{slide.stockout.toFixed(1)}d</strong>
+            </div>
+            <div className="gaugeRow">
+              <span>Supplier</span>
+              <strong>{slide.lead}.0d</strong>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="pageBg">
       {/* Razorpay-Proportioned Clean Top Navbar */}
@@ -1400,17 +1737,6 @@ function App() {
                   <h1 className="greetTitle">Good afternoon, Priya</h1>
                 </div>
                 <div className="greetRight">
-                  <button
-                    className="catalogJumpPill"
-                    onClick={() =>
-                      document
-                        .getElementById("catalogSection")
-                        ?.scrollIntoView({ behavior: "smooth", block: "start" })
-                    }
-                  >
-                    <span>Store Catalog ({list.length})</span>
-                    <ChevronRight className="downChev" />
-                  </button>
                   <Hint
                     placement="bottom"
                     label="Simulated store"
@@ -1613,209 +1939,166 @@ function App() {
                 </div>
               </section>
 
-              {/* Proactive Hero Band — Urgent Warning Styling when an alert is active */}
+              {/* Calm "Rest & Glide" Hero Card Deck (rests 5.5s still, then smoothly glides) */}
               <section
-                className={
-                  "heroBand " +
-                  (heroAlert ? "heroBandWarn warnShimmerCard" : "aiShimmerCard")
-                }
+                className="heroCarouselSection"
                 data-tour="hero"
+                onMouseEnter={() => setHeroHovering(true)}
+                onMouseLeave={() => setHeroHovering(false)}
               >
                 {heroAlert ? (
-                  <div className="proactiveHero">
-                    <div className="heroProductStage">
-                      <div className="productGlow" />
-                      <Pic id={heroAlert.p.id} large />
-                      <span className={"floatingTag " + statusTone(heroAlert)}>
-                        {heroAlert.stale
-                          ? "48h old sync"
-                          : !heroAlert.suggested
-                            ? "Margin hold"
-                            : "+" + heroAlert.uplift + "% surge"}
-                      </span>
-                    </div>
-
-                    <div className="heroCopy">
-                      <div className="heroMetaRow">
-                        <span className="eyebrow warnEyebrow">
-                          <span className="warnBeacon" />
-                          {heroAlert.stale
-                            ? "Freshness guardrail · Action required"
-                            : !heroAlert.suggested
-                              ? "Margin guardrail · Order held"
-                              : "Urgent stockout warning · " + heroAlert.p.name}
-                        </span>
-                        <span className={"pill " + statusTone(heroAlert)}>
-                          {statusLabel(heroAlert)}
-                        </span>
-                      </div>
-
-                      <h2 className="heroHeadline">
-                        {heroAlert.stale ? (
-                          <>Verify stock before ordering.</>
-                        ) : !heroAlert.suggested ? (
-                          <>Order held to protect margin.</>
-                        ) : (
-                          <>
-                            Your bestseller is{" "}
-                            <span className="underlineWord">
-                              running out.
-                              <BrushUnderline />
-                            </span>
-                          </>
-                        )}
-                      </h2>
-
-                      {(heroAlert.stale || !heroAlert.suggested) && (
-                        <p className="heroSubline">
-                          {heroAlert.stale
-                            ? "Sales jumped +60%, but your stock count is 2 days old."
-                            : "Promo price (" +
-                              money(heroAlert.price) +
-                              ") is below unit cost. Approval blocked."}
-                        </p>
-                      )}
-
-                      <div className="inlineStats">
-                        <div>
-                          <strong className="warnInk">+{heroAlert.uplift}%</strong>
-                          <span>Sales velocity</span>
-                        </div>
-                        <div className="statDivider" />
-                        <div>
-                          <strong className="warnInk">
-                            {heroAlert.deadline <= 0
-                              ? "0h (Now)"
-                              : heroAlert.deadline + "h left"}
-                          </strong>
-                          <span>Order cutoff</span>
-                        </div>
-                        <div className="statDivider" />
-                        <div>
-                          <strong className="cobaltText">
-                            {heroAlert.valid
-                              ? money(heroAlert.revenue)
-                              : heroAlert.stale
-                                ? "Blocked"
-                                : money(heroAlert.gain)}
-                          </strong>
-                          <span>
-                            {heroAlert.valid ? "Revenue at risk" : "Guardrail"}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="heroCtaGroup">
-                        <button
-                          className="primary primaryLg"
-                          onClick={() => openProductFlow(heroAlert.p.id, 0)}
+                  <>
+                    <div
+                      className="heroDeckViewport"
+                      onClick={() => {
+                        if (attention.length > 1) setHeroPaused(true);
+                      }}
+                    >
+                      {prevHeroAlert && (
+                        <div
+                          key={"exit-" + prevHeroAlert.p.id + "-" + safeSlideIdx}
+                          className="heroDeckLayer deckExitLeft"
+                          aria-hidden
                         >
-                          {heroAlert.stale
-                            ? "Verify stock & review"
-                            : "Review replenishment"}
-                          <ArrowRight />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Right Zone: Live AI Stockout Radar Gauge (Warning Tone) */}
-                    <div className="heroGaugeCard heroGaugeWarn" aria-hidden>
-                      <div className="gaugeRingWrap">
-                        <svg viewBox="0 0 120 120" className="gaugeSvg">
-                          <circle
-                            cx="60"
-                            cy="60"
-                            r="48"
-                            fill="none"
-                            stroke="#fde4d6"
-                            strokeWidth="10"
-                          />
-                          <circle
-                            cx="60"
-                            cy="60"
-                            r="48"
-                            fill="none"
-                            stroke="#ea580c"
-                            strokeWidth="10"
-                            strokeLinecap="round"
-                            strokeDasharray="301.6"
-                            strokeDashoffset={
-                              heroAlert.deadline <= 0
-                                ? 255
-                                : Math.max(
-                                    60,
-                                    Math.min(240, 301.6 - (heroAlert.deadline / 72) * 240),
-                                  )
-                            }
-                            className="gaugeArc"
-                          />
-                        </svg>
-                        <div className="gaugeCenter">
-                          <strong className="warnInk">
-                            {heroAlert.stale
-                              ? "48h"
-                              : heroAlert.deadline <= 0
-                                ? "0h"
-                                : heroAlert.deadline + "h"}
-                          </strong>
-                          <span>{heroAlert.stale ? "stale" : "cutoff"}</span>
+                          {renderHeroSlide(prevHeroAlert, "")}
                         </div>
-                      </div>
-                      <div className="gaugeMeta">
-                        <div className="gaugeRow">
-                          <span>Stockout</span>
-                          <strong>{heroAlert.stockout.toFixed(1)}d</strong>
-                        </div>
-                        <div className="gaugeRow">
-                          <span>Supplier</span>
-                          <strong>{heroAlert.lead}.0d</strong>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="proactiveHero calmProactive">
-                    <div className="heroCopy">
-                      <span className="limeBadge">All urgent SKUs handled</span>
-                      <h2 className="heroHeadline">Inventory is on track.</h2>
-                      <p className="heroSubline">
-                        Track your simulated PO, live execution logs, and
-                        forecast learning under Orders.
-                      </p>
-                      <button
-                        className="primary primaryLg"
-                        onClick={openOrders}
-                      >
-                        View orders & impact <ArrowRight />
-                      </button>
-                    </div>
-                    <Art compact />
-                  </div>
-                )}
-
-                {/* Open 4-Step Strip with Colorful Duotone Icons */}
-                <div className="planzoSteps" data-tour="steps" aria-label="How replenishment works">
-                  {flowSteps.map((st, idx) => (
-                    <div key={st.num} className="planzoStepWrap">
-                      <button
-                        className="planzoStepItem"
-                        onClick={() =>
-                          openProductFlow(heroAlert ? heroAlert.p.id : 0, idx)
+                      )}
+                      <div
+                        key={"curr-" + heroAlert.p.id + "-" + safeSlideIdx}
+                        className={
+                          "heroDeckLayer " +
+                          (prevHeroAlert ? "deckEnterRight" : "")
                         }
                       >
-                        <span className="planzoStepIcon">{st.icon}</span>
-                        <span>
-                          <strong>{st.title}</strong>
-                          <small>{st.sub}</small>
-                        </span>
-                      </button>
-                      {idx < flowSteps.length - 1 && (
-                        <ChevronRight className="stepChev" aria-hidden />
-                      )}
+                        {renderHeroSlide(heroAlert, "")}
+                      </div>
                     </div>
-                  ))}
-                </div>
+
+                    {attention.length > 1 && (
+                      <div className="heroCarouselControls">
+                        <button
+                          type="button"
+                          className="loopToggleBtn"
+                          aria-label={
+                            heroPaused ? "Resume auto-glide" : "Pause auto-glide"
+                          }
+                          title={
+                            heroPaused ? "Resume auto-glide" : "Pause auto-glide"
+                          }
+                          onClick={() => setHeroPaused((v) => !v)}
+                        >
+                          {heroPaused ? <Play /> : <Pause />}
+                        </button>
+                        <div
+                          className="carouselDots"
+                          role="tablist"
+                          aria-label="Attention products"
+                        >
+                          {attention.map((item, idx) => {
+                            const urgent =
+                              item.stale || !item.suggested || item.deadline < 24;
+                            const isActive = idx === safeSlideIdx;
+                            return (
+                              <button
+                                key={item.p.id}
+                                type="button"
+                                role="tab"
+                                aria-selected={isActive}
+                                className={
+                                  "carouselPill" +
+                                  (isActive ? " carouselPillOn" : "")
+                                }
+                                onClick={() => {
+                                  setHeroPaused(true);
+                                  goHeroSlide(idx);
+                                }}
+                              >
+                                <span
+                                  className={
+                                    "pillStatusDot " +
+                                    (urgent ? "dotCoral" : "dotAmber")
+                                  }
+                                />
+                                {item.p.name}
+                                {isActive && (
+                                  <span
+                                    key={"pill-prog-" + safeSlideIdx + "-" + item.p.id}
+                                    className={
+                                      "carouselPillProgress" +
+                                      (heroPaused || heroHovering
+                                        ? " pillProgPaused"
+                                        : "")
+                                    }
+                                    aria-hidden
+                                  />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="heroBand aiShimmerCard">
+                    <div className="proactiveHero calmProactive">
+                      <div className="heroCopy">
+                        <span className="limeBadge">All urgent SKUs handled</span>
+                        <h2 className="heroHeadline">Inventory is on track.</h2>
+                        <p className="heroSubline">
+                          Track your simulated PO, live execution logs, and
+                          forecast learning under Orders.
+                        </p>
+                        <button
+                          className="primary primaryLg"
+                          onClick={openOrders}
+                        >
+                          View orders & impact <ArrowRight />
+                        </button>
+                      </div>
+                      <Art compact />
+                    </div>
+                  </div>
+                )}
               </section>
+
+              {/* Open 4-Step Strip Outside the Alert Card */}
+              <section className="planzoSteps" data-tour="steps" aria-label="How replenishment works">
+                {flowSteps.map((st, idx) => (
+                  <div key={st.num} className="planzoStepWrap">
+                    <button
+                      className="planzoStepItem"
+                      onClick={() =>
+                        openProductFlow(heroAlert ? heroAlert.p.id : 0, idx)
+                      }
+                    >
+                      <span className="planzoStepIcon">{st.icon}</span>
+                      <span>
+                        <strong>{st.title}</strong>
+                        <small>{st.sub}</small>
+                      </span>
+                    </button>
+                    {idx < flowSteps.length - 1 && (
+                      <ChevronRight className="stepChev" aria-hidden />
+                    )}
+                  </div>
+                ))}
+              </section>
+
+              <div className="catalogScrollCue">
+                <button
+                  type="button"
+                  className="catalogScrollBtn"
+                  onClick={() =>
+                    document
+                      .getElementById("catalogSection")
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                  }
+                >
+                  <span>Store catalog</span>
+                  <ChevronRight className="downChev cueArrow" />
+                </button>
+              </div>
 
               {/* Store Catalog with Animated Sparklines + Surge Anomaly Radar Dot */}
               <div className="sectionTitle" id="catalogSection">
@@ -2190,8 +2473,8 @@ function App() {
                             <span className="cornerHint">
                               <Hint
                                 placement="bottom"
-                                title="Why AI instead of a fixed rule?"
-                                text="A static 50-unit reorder rule triggers 1.3 days too late when sales surge +60%, leaving less stock than the 2-day supplier lead time. Dynamic demand forecasting catches the break early and calibrates after every delivery."
+                                label="Why AI, not rules here?"
+                                text="A static 50-unit reorder rule triggers 1.3 days too late when sales surge +60%, leaving less stock than the 2-day supplier lead time. Demand ML learns weekday patterns, catches regime shifts early, and self-calibrates after every delivery."
                               />
                             </span>
                             <div className="aiFlowDiagram" aria-label="How the agent calculates your plan">
@@ -2388,15 +2671,45 @@ function App() {
                           />
 
                           <div className="presetChips">
+                            {sizePresets.length >= 2 && (
+                              <button
+                                type="button"
+                                className="loopToggleBtn"
+                                aria-label={sizeLoopPaused || q !== "" ? "Resume auto-preview" : "Pause auto-preview"}
+                                title={sizeLoopPaused || q !== "" ? "Resume 1.5s auto-cycle" : "Pause 1.5s auto-cycle"}
+                                onClick={() => {
+                                  if (sizeLoopPaused || q !== "") {
+                                    qty("");
+                                    setSizeLoopPaused(false);
+                                  } else {
+                                    setSizeLoopPaused(true);
+                                  }
+                                }}
+                              >
+                                {sizeLoopPaused || q !== "" ? <Play /> : <Pause />}
+                              </button>
+                            )}
                             <button
-                              className={"chipBtn " + (x.q === x.need ? "chipActive" : "")}
+                              className={
+                                "chipBtn " +
+                                (x.q === x.need ? "chipActive " : "") +
+                                (!sizeLoopPaused && x.q === x.need && sizePresets.length >= 2
+                                  ? "chipCycling"
+                                  : "")
+                              }
                               onClick={() => editQuantity(String(x.need))}
                             >
                               Full 7d ({x.need})
                             </button>
                             {x.partial > 0 && x.partial < x.need && (
                               <button
-                                className={"chipBtn " + (x.q === x.partial ? "chipActive" : "")}
+                                className={
+                                  "chipBtn " +
+                                  (x.q === x.partial ? "chipActive " : "") +
+                                  (!sizeLoopPaused && x.q === x.partial && sizePresets.length >= 2
+                                    ? "chipCycling"
+                                    : "")
+                                }
                                 onClick={() => editQuantity(String(x.partial))}
                               >
                                 Cash-only ({x.partial})
@@ -2404,7 +2717,13 @@ function App() {
                             )}
                             {x.need > 180 && (
                               <button
-                                className={"chipBtn " + (x.q === 180 ? "chipActive" : "")}
+                                className={
+                                  "chipBtn " +
+                                  (x.q === 180 ? "chipActive " : "") +
+                                  (!sizeLoopPaused && x.q === 180 && sizePresets.length >= 2
+                                    ? "chipCycling"
+                                    : "")
+                                }
                                 onClick={() => editQuantity("180")}
                               >
                                 Light (180)
@@ -2537,20 +2856,20 @@ function App() {
                       </div>
 
                       <div className="stepTwoCol">
-                        {/* Left: Animated AI Capital Routing Engine Visual with Corner AI-vs-Rule Hint */}
+                        {/* Left: Deterministic Capital Router Visual with Corner Rules-vs-AI Hint */}
                         <div className="aiCardAnchor">
                           <span className="cornerHint">
                             <Hint
                               placement="bottom"
-                              title="Why Capital AI instead of a fixed rule?"
-                              text="A rigid rule either always borrows or always skips orders. Capital AI jointly evaluates your ₹10,000 reserve lock, dated T+1 settlement timing, credit disbursal ETA vs. cutoff, and net ROI, recommending credit only when profit exceeds fees."
+                              label="Why rules, not AI here?"
+                              text="AI forecasts demand, but deterministic rules protect your money. Your ₹10,000 reserve lock, T+1 settlement cutoff, credit limits, and fee math run on strict auditable rules so financial decisions are never hallucinated."
                             />
                           </span>
                           <div className="capitalRouterCard">
                           <div className="routerHeader">
                             <span className="eyebrow">
-                              <Sparkles />
-                              AI Capital Optimizer
+                              <Lock />
+                              Funding Guardrails
                             </span>
                             <span className="limeBadge">
                               {x.chosen ? x.chosen.name : "Unfunded"}
@@ -2584,7 +2903,7 @@ function App() {
                               <div className="hubCore">
                                 <Cpu className="hubSpark" />
                               </div>
-                              <small>Capital AI</small>
+                              <small>Capital Router</small>
                             </div>
                           </div>
 
@@ -2814,8 +3133,8 @@ function App() {
 
                         <div className="preflightBox">
                           <span className="eyebrow">
-                            <Sparkles />
-                            AI Pre-Flight Guardrails
+                            <Lock />
+                            Pre-Flight Guardrails
                           </span>
                           <div className="routerChecks">
                             <div className="routerCheckRow">
@@ -2880,21 +3199,38 @@ function App() {
                     </section>
                   )}
 
-                  {/* Floating Bottom Action Bar */}
+                  {/* Floating Bottom Action Bar (with Back + Forward Navigation) */}
                   <div className="floatingBar">
-                    <div className="barSummary">
-                      <strong>
-                        <CountUp value={x.q} format={(n) => Math.round(n) + " units"} />
-                      </strong>
-                      <span className="barSep">·</span>
-                      <span>
-                        <CountUp value={x.total} format={money} />
-                      </span>
-                      <span className="barSep">·</span>
-                      <span className={x.gain > 0 ? "limeMini" : "coralMini"}>
-                        {x.gain > 0 ? "+" : ""}
-                        <CountUp value={x.gain} format={money} /> net
-                      </span>
+                    <div className="barLeftGroup">
+                      {step > 0 && (
+                        <button
+                          className="soft barBtn"
+                          onClick={() => setStep(step - 1)}
+                        >
+                          <ArrowLeft />
+                          <span>
+                            {step === 1
+                              ? "Spot surge"
+                              : step === 2
+                                ? "Size order"
+                                : "Funding"}
+                          </span>
+                        </button>
+                      )}
+                      <div className="barSummary">
+                        <strong>
+                          <CountUp value={x.q} format={(n) => Math.round(n) + " units"} />
+                        </strong>
+                        <span className="barSep">·</span>
+                        <span>
+                          <CountUp value={x.total} format={money} />
+                        </span>
+                        <span className="barSep">·</span>
+                        <span className={x.gain > 0 ? "limeMini" : "coralMini"}>
+                          {x.gain > 0 ? "+" : ""}
+                          <CountUp value={x.gain} format={money} /> net
+                        </span>
+                      </div>
                     </div>
 
                     <div className="barActions">
