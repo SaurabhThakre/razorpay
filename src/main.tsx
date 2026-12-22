@@ -623,7 +623,6 @@ function App() {
   const [heroSlideIdx, setHeroSlideIdx] = useState<number>(0);
   const [heroPrevIdx, setHeroPrevIdx] = useState<number | null>(null);
   const [heroPaused, setHeroPaused] = useState<boolean>(false);
-  const [heroHovering, setHeroHovering] = useState<boolean>(false);
   const [evaluatorOpen, setEvaluatorOpen] = useState<boolean>(false);
   const [tourStep, setTourStep] = useState<number>(() => {
     try {
@@ -929,7 +928,7 @@ function App() {
 
   // Calm "Rest & Glide" card deck: rests still for 5.5s, then smoothly glides to next attention SKU
   useEffect(() => {
-    if (view !== "home" || heroPaused || heroHovering || attention.length < 2)
+    if (view !== "home" || heroPaused || attention.length < 2)
       return;
     const reduced =
       typeof window !== "undefined" &&
@@ -941,7 +940,7 @@ function App() {
       setHeroSlideIdx((safeSlideIdx + 1) % attention.length);
     }, 5500);
     return () => window.clearTimeout(timer);
-  }, [view, heroPaused, heroHovering, safeSlideIdx, attention.length, s]);
+  }, [view, heroPaused, safeSlideIdx, attention.length, s]);
 
   useEffect(() => {
     if (heroPrevIdx === null) return;
@@ -1943,8 +1942,6 @@ function App() {
               <section
                 className="heroCarouselSection"
                 data-tour="hero"
-                onMouseEnter={() => setHeroHovering(true)}
-                onMouseLeave={() => setHeroHovering(false)}
               >
                 {heroAlert ? (
                   <>
@@ -2025,9 +2022,7 @@ function App() {
                                     key={"pill-prog-" + safeSlideIdx + "-" + item.p.id}
                                     className={
                                       "carouselPillProgress" +
-                                      (heroPaused || heroHovering
-                                        ? " pillProgPaused"
-                                        : "")
+                                      (heroPaused ? " pillProgPaused" : "")
                                     }
                                     aria-hidden
                                   />
