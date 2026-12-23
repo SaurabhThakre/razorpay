@@ -44,9 +44,9 @@ const EXHIBITS: ExhibitDef[] = [
   {
     id: "deck",
     title: "Pitch deck",
-    subtitle: "Executive strategy & architecture deck in preparation",
-    status: "prep",
-    statusLabel: "In prep",
+    subtitle: "13-slide product strategy, architecture & execution deck",
+    status: "live",
+    statusLabel: "Live",
     size: "side",
     curvePos: "mid-left",
   },
@@ -108,20 +108,14 @@ function ExhibitArtwork({ id }: { id: GalleryArtifactId }) {
 
   if (id === "deck") {
     return (
-      <svg className="artVectorSvg" viewBox="0 0 220 206" fill="none" aria-hidden="true">
-        <rect width="220" height="206" fill="#f9fbff" />
-        <path d="M0 158C56 146 118 182 220 162V206H0V158Z" fill="#dce8fc" />
-        <path d="M0 174C72 166 138 194 220 176V206H0V174Z" fill="#c7dbfb" fillOpacity="0.55" />
-        <rect x="24" y="42" width="76" height="13" rx="6.5" fill="#2563eb" />
-        <rect x="24" y="68" width="60" height="7" rx="3.5" fill="#b8c7de" />
-        <rect x="24" y="83" width="46" height="7" rx="3.5" fill="#b8c7de" />
-        <rect x="24" y="98" width="54" height="7" rx="3.5" fill="#cbd7ea" />
-        <rect x="104" y="132" width="14" height="26" rx="2.5" fill="#93bbf9" />
-        <rect x="124" y="118" width="14" height="40" rx="2.5" fill="#609bfa" />
-        <rect x="144" y="102" width="14" height="56" rx="2.5" fill="#3b7cf6" />
-        <rect x="164" y="80" width="14" height="78" rx="2.5" fill="#2563eb" />
-        <rect x="184" y="54" width="14" height="104" rx="2.5" fill="#1d4ed8" />
-      </svg>
+      <div className="artThumbCard" aria-hidden="true">
+        <img
+          src="./pitch-deck-preview.webp"
+          alt=""
+          className="artThumbImg"
+          draggable={false}
+        />
+      </div>
     );
   }
 
@@ -460,11 +454,13 @@ function PottedPlant({ side }: { side: "left" | "right" }) {
 export function SubmissionGallery({
   brand,
   onOpenDemo,
+  onOpenDeck,
   onOpenNote,
   onOpenLog,
 }: {
   brand: React.ReactNode;
   onOpenDemo: () => void;
+  onOpenDeck: () => void;
   onOpenNote: () => void;
   onOpenLog: () => void;
 }) {
@@ -632,6 +628,8 @@ export function SubmissionGallery({
       setActiveClickId(null);
       if (ex.id === "demo") {
         onOpenDemo();
+      } else if (ex.id === "deck") {
+        onOpenDeck();
       } else if (ex.id === "note") {
         onOpenNote();
       } else if (ex.id === "log") {

@@ -1,15 +1,6 @@
-import { ArrowRight, Download } from "lucide-react";
+import { useRef } from "react";
+import { ArrowRight, ArrowUpRight, ChevronDown, Code2, Download } from "lucide-react";
 import log from "./buildLog.json";
-
-const TOOL_LABELS: Record<string, string> = {
-  chatgpt: "ChatGPT",
-  antigravity: "Antigravity",
-  gemini: "Gemini",
-  banana: "Nano Banana",
-  cloudflare: "Cloudflare",
-  chrome: "Chrome QA",
-  github: "GitHub",
-};
 
 function ToolLogo({ id, className }: { id: string; className?: string }) {
   if (id === "chatgpt") {
@@ -63,101 +54,174 @@ function ToolLogo({ id, className }: { id: string; className?: string }) {
   );
 }
 
-const toneClass: Record<string, string> = {
-  blue: "pnKpiBlue",
-  lime: "pnKpiLime",
-};
+
+function LogTable({ rows, label }: { rows: string[][]; label: string }) {
+  const [headers, ...body] = rows;
+  return (
+    <div className="blTableWrap">
+      <table className="blFullTable" aria-label={label}>
+        <thead><tr>{headers.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
+        <tbody>{body.map((row) => (
+          <tr key={row[0]}>
+            {row.map((cell, j) => j === 0
+              ? <th scope="row" key={j} data-label={headers[j]}>{cell}</th>
+              : <td key={j} data-label={headers[j]}>{cell}</td>)}
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
+  );
+}
+
+const toolIds = ["chatgpt", "antigravity", "gemini", "banana", "cloudflare", "chrome", "github", "stack"];
+const anchorLabels = [
+  ["blOverview", "Tools & scope"],
+  ["blPrompts", "Build prompts"],
+  ["blOverrides", "Human judgment"],
+  ["blTrace", "Traceability"],
+  ["blVerification", "Verification & risks"],
+  ["blRuntime", "Live Gemini prompts"],
+];
 
 export function BuildLogContent() {
+  const articleRef = useRef<HTMLElement>(null);
+  const jump = (id: string) => {
+    const target = articleRef.current?.querySelector<HTMLElement>("#" + id);
+    if (target instanceof HTMLDetailsElement) target.open = true;
+    target?.scrollIntoView({ behavior: "auto", block: "start" });
+  };
+  const toggleAll = (open: boolean) => articleRef.current?.querySelectorAll<HTMLDetailsElement>(".blPromptPhase").forEach(d => { d.open = open; });
+
   return (
-    <article className="pnDoc pnExecutive">
+    <article className="pnDoc pnExecutive blFullDoc" ref={articleRef}>
       <header className="pnHero">
         <div className="pnHeroTop">
           <span className="limeBadge">{log.track}</span>
-          <a
-            className="pnPrintBtn"
-            href="./AI%20Build%20Log.pdf"
-            download="AI Build Log.pdf"
-          >
-            <Download /> Download PDF
-          </a>
+          <div className="blActionLinks">
+            <a className="pnPrintBtn" href="./AI%20Build%20Log.pdf" target="_blank" rel="noopener noreferrer">Open PDF <ArrowUpRight /></a>
+            <a className="pnPrintBtn" href="./AI%20Build%20Log.pdf" download="AI Build Log.pdf"><Download /> Download PDF</a>
+          </div>
         </div>
         <h2 className="pnTitle">{log.title}</h2>
         <p className="pnSubtitle">{log.subtitle}</p>
       </header>
 
-      <section className="pnCard">
-        <div className="blToolStrip">
-          {log.tools.map((tool) => (
-            <div className="blToolChip" key={tool.id}>
-              <ToolLogo id={tool.id} className="blToolLogo" />
-              <div>
-                <strong>{tool.name}</strong>
-                <span>{tool.role}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="pnCard">
-        <div className="pnCardHead blHeadRow">
-          <h3>{log.logTitle}</h3>
-          <div className="blLegend">
-            <span><i className="blDot blDotAi" />AI accelerated</span>
-            <span><i className="blDot blDotPm" />PM decision</span>
-            <span><i className="blDot blDotFix" />PM override / fix</span>
-          </div>
-        </div>
-
-        <ol className="blTimeline">
-          {log.entries.map((entry) => (
-            <li className="blEntry" key={entry.stamp}>
-              <div className="blEntryTop">
-                <div className="blEntryTitleWrap">
-                  <span className="blStamp">{entry.stamp}</span>
-                  <strong className="blEntryTitle">{entry.title}</strong>
-                </div>
-                <div className="blEntryTools">
-                  {entry.tools.map((toolId) => (
-                    <span className="blMiniBadge" key={toolId}>
-                      <ToolLogo id={toolId} className="blMiniLogo" />
-                      {TOOL_LABELS[toolId] ?? toolId}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <div className="blEntryRows">
-                <div className="blCell blCellAi">
-                  <strong>AI accelerated:</strong> {entry.aiText}
-                </div>
-                <div className={`blCell ${entry.humanKind === "override" ? "blCellFix" : "blCellPm"}`}>
-                  <strong>{entry.humanLabel}</strong> {entry.humanText}
-                </div>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
       <div className="pnKpiStrip pnKpiStripFour">
-        {log.proof.map((item) => (
-          <div className={`pnKpi ${toneClass[item.tone] ?? "pnKpiBlue"}`} key={item.value}>
-            <div>
-              <strong>{item.value}</strong>
-              <span>{item.label}</span>
-            </div>
+        {log.proof.map((item, i) => (
+          <div key={item.value} className={`pnKpi ${i % 2 ? "pnKpiLime" : "pnKpiBlue"}`}>
+            <div><strong>{item.value}</strong><span>{item.label}</span></div>
           </div>
         ))}
       </div>
 
-      <aside className="pnScope">{log.scope}</aside>
+      <nav className="blSectionNav" aria-label="Build log sections">
+        {anchorLabels.map(([id, title]) => <button key={id} type="button" onClick={() => jump(id)}>{title}</button>)}
+      </nav>
+
+      <section className="pnCard" id="blOverview">
+        <div className="pnCardHead"><h3>{log.thesisTitle}</h3></div>
+        <p>{log.thesis}</p>
+        <div className="pnCardHead"><h3>AI tools, models & division of work</h3></div>
+        <div className="blToolsGrid">
+          {log.tools.slice(1).map(([name, model, role, boundary], i) => (
+            <div className="blToolDetail" key={name}>
+              <div className="blToolDetailHead">
+                {toolIds[i] === "stack" ? <Code2 className="blToolLogo" /> : <ToolLogo id={toolIds[i]} className="blToolLogo" />}
+                <div><strong>{name}</strong><span>{model}</span></div>
+              </div>
+              <p>{role}</p>
+              <p className="blBoundary"><strong>Not used for:</strong> {boundary}</p>
+            </div>
+          ))}
+        </div>
+        <aside className="pnScope">{log.scope}</aside>
+      </section>
+
+      <section className="pnCard" id="blPrompts">
+        <div className="pnCardHead blHeadRow">
+          <h3>Consolidated build prompts</h3>
+          <div className="blActionLinks">
+            <button type="button" className="pnPrintBtn" onClick={() => toggleAll(true)}>Expand all</button>
+            <button type="button" className="pnPrintBtn" onClick={() => toggleAll(false)}>Collapse all</button>
+          </div>
+        </div>
+        <p className="blMuted">Explore each phase of the ChatGPT and Antigravity build record, including the prompts and their outcomes.</p>
+        <div className="blPhases">
+          {log.sections.map((section) => (
+            <details key={section.id} id={"blPhase" + section.id} className="blPromptPhase" open={section.id === "A"}>
+              <summary>
+                <span className="blPhaseLetter">{section.id}</span>
+                <div className="blPhaseHeading">
+                  <strong>{section.title}</strong>
+                  <span>{section.date} · {section.entries.length} consolidated entries</span>
+                </div>
+                <ChevronDown className="blPhaseChevron" />
+              </summary>
+              <div className="blPhaseEntries">
+                {section.entries.map((entry) => (
+                  <section key={entry.id} className="blPromptEntry">
+                    <div className="blPromptEntryMeta"><span className="blStamp">{entry.id}</span><span>{entry.tool}</span></div>
+                    <h4>{entry.title}</h4>
+                    <p className="blPromptQuote">{entry.prompt}</p>
+                    <p className={"blPromptOutcome" + (entry.outcome.startsWith("PM") ? " blHumanOutcome" : "")}>{entry.outcome}</p>
+                  </section>
+                ))}
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section className="pnCard" id="blOverrides">
+        <div className="pnCardHead"><h3>Human product judgment: rejected & corrected AI outputs</h3><span className="pnMetaChip">9 key overrides</span></div>
+        <p>{log.overridesIntro}</p>
+        <LogTable rows={log.overrides} label="Human judgment and verified results" />
+      </section>
+
+      <section className="pnCard" id="blTrace">
+        <div className="pnCardHead"><h3>Traceability: aligned milestones & public commits</h3></div>
+        <p>{log.traceIntro}</p>
+        <LogTable rows={log.trace} label="Build milestones and commit traceability" />
+        <div className="blInsight"><strong>{log.whyTitle}</strong><p>{log.why}</p></div>
+      </section>
+
+      <section className="pnCard" id="blVerification">
+        <div className="pnCardHead"><h3>Known limitations, risks & verification steps</h3></div>
+        <div className="blVerificationGrid">
+          <div><h4>Known limitations & production risks</h4><ul className="pnBulletList">{log.limits.map(limit => <li key={limit}>{limit}</li>)}</ul></div>
+          <div><h4>Verification steps executed</h4><pre className="blCode">{log.verification}</pre><p>{log.verificationText}</p></div>
+        </div>
+      </section>
+
+      <section className="pnCard" id="blRuntime">
+        <div className="pnCardHead"><h3>Runtime appendix: live Gemini Worker prompts</h3><span className="pnMetaChip">Actual prototype code</span></div>
+        <p>{log.runtimeIntro}</p>
+        <div className="blInsight"><strong>Bounded tool-calling architecture</strong><p>{log.runtimeFlow}</p></div>
+        {log.runtime.map((entry, i) => (
+          <div className="blRuntimeEntry" key={entry.id}>
+            <div className="blPromptEntryMeta"><span className="blStamp">{entry.id}</span><span>{entry.meta}</span></div>
+            <h4>{entry.title}</h4>
+            <pre className="blCode blRuntimePrompt">{entry.prompt}</pre>
+            {i === 0 ? (
+              <><p>{log.runtimeSupplement[0]}</p><LogTable rows={log.runtimeTools} label="Registered Gemini tool declarations" /></>
+            ) : <p>{log.runtimeGuardrail}</p>}
+          </div>
+        ))}
+        <div className="blRuntimeEntry">
+          <span className="blStamp">R-03</span>
+          <h4>Architectural guardrails (full Markdown log)</h4>
+          <ul className="pnBulletList">{log.runtimeSupplement.slice(1).map(item => <li key={item}>{item}</li>)}</ul>
+        </div>
+        <aside className="pnScope">{log.security}</aside>
+      </section>
 
       <footer className="pnFoot">
         <span><strong>{log.author}</strong></span>
-        <a className="primary barBtn" href="./prototype/" target="_blank" rel="noopener noreferrer">
-          Open interactive prototype <ArrowRight />
-        </a>
+        <div className="blFootLinks">
+          <a className="pnPrintBtn" href="https://github.com/SaurabhThakre/razorpay" target="_blank" rel="noopener noreferrer">GitHub repository <ArrowUpRight /></a>
+          <a className="pnPrintBtn" href="https://github.com/SaurabhThakre/razorpay/blob/main/AI_BUILD_LOG.md" target="_blank" rel="noopener noreferrer">Full Markdown log <ArrowUpRight /></a>
+          <a className="primary barBtn" href="./prototype/" target="_blank" rel="noopener noreferrer">Open prototype <ArrowRight /></a>
+        </div>
       </footer>
     </article>
   );

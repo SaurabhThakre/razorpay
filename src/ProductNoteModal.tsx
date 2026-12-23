@@ -109,11 +109,15 @@ export function ProductNoteContent() {
         <div className="pnMetricGrid">
           {note.metrics.map((metric, i) => {
             const Icon = metricIcons[i];
+            const isPrimary = "primary" in metric && Boolean(metric.primary);
             return (
-              <div className="pnMetricItem" key={metric.title}>
+              <div className={`pnMetricItem ${isPrimary ? "pnPrimaryMetric" : ""}`} key={metric.title}>
                 <Icon aria-hidden="true" />
                 <div>
-                  <strong>{metric.title}</strong>
+                  <div className="pnMetricTitleRow">
+                    <strong>{metric.title}</strong>
+                    {isPrimary && <span className="pnPrimaryBadge">Primary</span>}
+                  </div>
                   <span>{metric.description}</span>
                 </div>
               </div>

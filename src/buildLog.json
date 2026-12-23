@@ -1,123 +1,464 @@
 {
+  "source": {
+    "filename": "AI Build Log.pdf",
+    "pages": 6,
+    "sha256": "f8aa8db7501d9c96e422ed635dfbd87ff9b0ce66e71d8cd3631c0dff4636b616"
+  },
   "track": "Track 1 · Recover and Grow with AI",
   "title": "Growth Capital Optimizer Agent",
-  "subtitle": "A chronological record of the AI tools used across this 48-hour solo sprint, what each tool accelerated, and where I stepped in with human product judgment to steer or override AI outputs.",
-  "tools": [
-    {
-      "id": "chatgpt",
-      "name": "ChatGPT",
-      "role": "Initial scaffold, themes & critique"
-    },
-    {
-      "id": "antigravity",
-      "name": "Google Antigravity",
-      "role": "Agentic IDE, engine & tests"
-    },
-    {
-      "id": "gemini",
-      "name": "Gemini API",
-      "role": "Live what-if Q&A & copy"
-    },
-    {
-      "id": "banana",
-      "name": "Nano Banana",
-      "role": "Product art & UI concepts"
-    },
-    {
-      "id": "cloudflare",
-      "name": "Cloudflare Workers",
-      "role": "Secure Gemini proxy & origin lock"
-    },
-    {
-      "id": "chrome",
-      "name": "Chrome QA & Print",
-      "role": "DOM audits, screenshots & A4 PDFs"
-    },
-    {
-      "id": "github",
-      "name": "GitHub Repo & Pages",
-      "role": "Source repository, CI/CD & live hosting"
-    }
-  ],
-  "logTitle": "Chronological build log (Dec 21 to Dec 23, 2026)",
-  "entries": [
-    {
-      "stamp": "LOG 01 · DEC 21 · 18:30",
-      "title": "Problem scoping, design themes & initial website scaffold",
-      "tools": ["chatgpt", "antigravity"],
-      "aiText": "Used ChatGPT to generate the initial website scaffold and compare visual design themes, while Antigravity mapped public Razorpay Magic Checkout, Settlements, Capital, RazorpayX, and Agent Studio docs.",
-      "humanKind": "decision",
-      "humanLabel": "PM decision:",
-      "humanText": "Narrowed scope to one high-stakes D2C moment (Dew Skincare 60% sunscreen surge before a 14h supplier cutoff) instead of a broad analytics dashboard or generic chatbot."
-    },
-    {
-      "stamp": "LOG 02 · DEC 22 · 11:00",
-      "title": "Deterministic financial engine & live Gemini Worker",
-      "tools": ["antigravity", "gemini", "cloudflare"],
-      "aiText": "Built engine.ts for demand forecasting and funding routes, deployed a Cloudflare Worker proxy for natural-language what-if Q&A, and wrote 20 automated Node unit tests.",
-      "humanKind": "override",
-      "humanLabel": "PM override:",
-      "humanText": "Questioned why Capital funding needed AI. Drew a strict rule boundary so AI only forecasts and explains while deterministic code locks the ₹10k reserve, cutoffs, and credit math."
-    },
-    {
-      "stamp": "LOG 03 · DEC 22 · 19:30",
-      "title": "UX critique, Razorpay ecosystem labels & brand visuals",
-      "tools": ["chatgpt", "antigravity", "banana"],
-      "aiText": "Used ChatGPT for UX feedback on layout clarity, Nano Banana for Dew Skincare product art and brand mark, and Antigravity to wire RazorpayX, Capital, and conceptual ACDS precheck flows.",
-      "humanKind": "override",
-      "humanLabel": "PM override:",
-      "humanText": "Caught AI double-counting ₹7k T+1 settlement alongside Instant Settlement. Made Instant Settlement strictly conditional on T+2 funds, added remaining credit limits, and removed technical jargon."
-    },
-    {
-      "stamp": "LOG 04 · DEC 23 · 09:45",
-      "title": "Growth-first reframing & shared-capital portfolio",
-      "tools": ["antigravity", "chrome"],
-      "aiText": "Implemented planPortfolio() for shared-capital SKU ranking, merged duplicate catalog and funding cards, and trimmed 7 test scenarios down to 5 core evaluator cases.",
-      "humanKind": "decision",
-      "humanLabel": "PM decision:",
-      "humanText": "Pivoted from a stockout alert to a Growth Capital Optimizer Agent ranking #1 Daily Sunscreen vs. #2 Gentle Cleanser on one cash pool, adding a 24h delay risk metric (₹5,600)."
-    },
-    {
-      "stamp": "LOG 05 · DEC 23 · 12:15",
-      "title": "Expressive agent companion & museum submission gallery",
-      "tools": ["chatgpt", "antigravity", "banana"],
-      "aiText": "Explored museum theme concepts with ChatGPT and Nano Banana, then built the cursor-tracking SVG agent companion and 5-exhibit submission gallery with live WebP previews in Antigravity.",
-      "humanKind": "override",
-      "humanLabel": "PM override:",
-      "humanText": "Replaced fatiguing marquee scrolls with a calm 5.5s card deck, replaced hopping AI sprite sheets with a 4-frame articulated SVG walker, and locked the gallery to one zero-scroll viewport."
-    },
-    {
-      "stamp": "LOG 06 · DEC 23 · 14:25",
-      "title": "Calibri executive PDFs, regression checks & GitHub release",
-      "tools": ["antigravity", "chrome", "github"],
-      "aiText": "Compiled Calibri 1-page PDFs via headless Chrome, synced in-gallery modals and WebP previews, validated 20/20 unit tests, and wired automated GitHub Pages hosting from the GitHub repository.",
-      "humanKind": "decision",
-      "humanLabel": "PM decision:",
-      "humanText": "Tightened text-heavy AI drafts into scannable 1-page briefs, clarified agentic PO drafting and consented loan form pre-filling, and enforced explicit public and synthetic data disclosures."
-    }
-  ],
+  "subtitle": "Comprehensive AI Build Log covering exact tools and models used, consolidated ChatGPT product-spec prompts (CG-01 to CG-23), Google Antigravity / Gemini engineering prompts (AG-01 to AG-13), human overrides, verification steps, and live runtime Worker prompts.",
+  "thesisTitle": "Independent Product Thesis (Zero AI Brainstorming)",
+  "thesis": "I independently chose Track 1 (Recover and Grow with AI) and defined the core concept before starting execution: an AI agent inside Razorpay that helps D2C brands capture sudden demand spikes by combining SKU replenishment timing, reserve-protected liquidity, optional working capital, and approval-gated supplier execution, illustrated through Priya, founder of Dew Skincare. AI tools were used strictly to execute, stress-test, refine, and ship the working prototype and live submission gallery website across a 36-hour sprint starting Dec 22 morning (assignment email received Dec 22, 12:00 AM IST).",
   "proof": [
     {
-      "value": "48-hour sprint",
-      "label": "Solo ship from brief to live React + Worker app",
-      "tone": "blue"
+      "value": "36 hours",
+      "label": "Dec 22 AM to Dec 23 PM solo build sprint"
     },
     {
       "value": "20 / 20 tests",
-      "label": "Automated rules, consent & portfolio checks",
-      "tone": "lime"
+      "label": "Automated rules, consent & portfolio checks"
     },
     {
       "value": "5 live scenarios",
-      "label": "Advance, cash, loan, low-margin & stale stop",
-      "tone": "blue"
+      "label": "Advance, cash, loan, low margin & stale stop"
     },
     {
-      "value": "100% public",
-      "label": "Public Razorpay docs & disclosed synthetic data",
-      "tone": "lime"
+      "value": "Zero secrets",
+      "label": "Public docs & disclosed synthetic data only"
     }
   ],
-  "scope": "External tools & services disclosure: Built using ChatGPT (initial scaffold, design theme exploration, and UX critique), Google Antigravity (agentic engineering and tests), live Gemini API via Cloudflare Workers (natural-language explanations only), Nano Banana (visual concepts), Google Chrome headless QA/print, React/Vite/TypeScript, and GitHub (source repository and GitHub Pages hosting). All Dew Skincare figures, Razorpay balances, and partner lender responses are synthetic and simulated with zero live merchant account access.",
-  "author": "Saurabh Thakre · IIM Bangalore"
+  "tools": [
+    [
+      "TOOL / PLATFORM",
+      "MODEL / ENGINE",
+      "ROLE IN BUILDING THE PROTOTYPE",
+      "WHAT IT WAS NOT USED FOR"
+    ],
+    [
+      "ChatGPT",
+      "GPT web chat",
+      "Logic specs, initial web scaffold, design-theme options, calculation review, UX critique, and continuation handoff briefs",
+      "Not used to pick the idea, execute payouts, or approve credit"
+    ],
+    [
+      "Google Antigravity",
+      "Gemini Helium & Flash subagents",
+      "Full-stack TypeScript/React engineering, engine.ts , planPortfolio() , Worker proxy, AgentCompanion , curved gallery, tests & deploy",
+      "Never allowed to bypass reserve rules or auto-publish without approval"
+    ],
+    [
+      "Gemini API (Runtime)",
+      "gemini-helium",
+      "Translates bounded natural-language what-if intent into declared planning tools and writes one short plain-English trade-off sentence",
+      "Not the forecaster, financial math engine, underwriter, or payout trigger"
+    ],
+    [
+      "Nano Banana",
+      "Image generation",
+      "Original Dew Skincare packshots, brand logo mark, museum gallery concept mockups, and visual direction references",
+      "Not a source of financial data, real merchant screenshots, or metrics"
+    ],
+    [
+      "Cloudflare Workers",
+      "Edge runtime",
+      "Holds encrypted GEMINI_API_KEY secret, enforces Origin allowlist, input/timeout/rate guards, and deterministic recalculation",
+      "Origin checks are demo-only, not production auth or live bank connectivity"
+    ],
+    [
+      "Chrome Headless QA",
+      "Chromium engine",
+      "Live DOM audits across 5 merchant scenarios, viewport fit checks ( 1440×820 , 1280×720 ), screenshot QA, and PDF export",
+      "Not a source of live merchant performance results"
+    ],
+    [
+      "GitHub & Pages",
+      "GitHub Actions CI",
+      "Public read-only source repository, automated test/build pipeline, and live static hosting under /razorpay/",
+      "Zero API keys, .env secrets, or confidential campus files committed"
+    ],
+    [
+      "React 18, TS, Vite",
+      "Node test runner",
+      "Dual-route SPA with Recharts/Lucide/Manrope and 20 automated tests in tests/*.mjs verifying rules and gates",
+      "No production database or live regulatory compliance claim"
+    ]
+  ],
+  "scope": "Scope & Consolidation Policy: This log focuses strictly on building, validating, and shipping the interactive prototype and live submission gallery website. Repetitive micro-fixes are consolidated into cohesive prompts. Prompts for other artifacts (Product Note PDF, Pitch Deck, 90-second video, Resume) are excluded. Working title evolved from Replenishment Optimizer Agent to Growth Capital Optimizer Agent on Dec 23 morning.",
+  "sections": [
+    {
+      "id": "A",
+      "title": "Architecture, specs & deterministic engine",
+      "date": "Dec 22 AM – Mid-day",
+      "entries": [
+        {
+          "id": "CG-01",
+          "title": "Validate financing routes, timing & fallback logic",
+          "tool": "ChatGPT · Feasibility Spec",
+          "prompt": "Consolidated prompt: Map the end-to-end money journey across unsettled receivables, usable RazorpayX cash, an existing eligible cash advance, and partner lending. Define exact conditions when cash advance is sufficient versus when a partner loan fallback is needed, comparing arrival timing against stockout and supplier lead time. Prefer own funds first, then timely acceleration of separate funds, then cash advance, then separately consented loan only if timely. Otherwise recommend a no-new-credit partial order or pause.",
+          "outcome": "PM decision: Cash advance is preferred when eligible and timely. Partner loan is strictly a conditional fallback gated by separate consent, never mandatory."
+        },
+        {
+          "id": "CG-02 & CG-03",
+          "title": "End-to-end workflow, AI boundaries & worked 4-SKU math spec",
+          "tool": "ChatGPT · Architecture & Formulas",
+          "prompt": "Consolidated prompt: Specify Priya's workflow (observe, plan, approve, execute, learn) with data provenance and consent. Draw both the proposed production ecosystem architecture and the prototype actually built. Define a repeatable 4-SKU 90-day synthetic dataset with a +60% Daily Sunscreen surge (25 → 40 units/day), 100 units on hand, 2-day lead time, ₹500 shipping, ₹30k cash (₹10k reserve locked), and ₹7k settlement in 6h before the 14h cutoff. Lock formulas for 7-day post-delivery cover (258u / ₹52,100), gap (₹25,100), partial order (132u / ₹26,900), and hard blocks.",
+          "outcome": "Result: Established the strict LLM-for-reasoning, rules-for-money architecture implemented across src/engine.ts and worker/index.ts ."
+        },
+        {
+          "id": "AG-01",
+          "title": "Codebase audit, planning & local-first guardrails",
+          "tool": "Antigravity",
+          "prompt": "Consolidated prompt: Inspect the Track 1 handoff brief and the entire local replenishment/ repository before editing any files. Map the dual-route Vite setup ( / gallery and /prototype/ app), src/engine.ts formulas, worker/index.ts contracts, CSS design tokens, and Node test coverage. Standing guardrails: edit strictly locally until I authorize publishing, never expose GEMINI_API_KEY or commit confidential campus briefs, and verify every logic change with npm test and tsc --noEmit && vite build .",
+          "outcome": "Result: Protected secrets/campus files and enforced a repeatable local-first verification loop across the sprint."
+        },
+        {
+          "id": "AG-02",
+          "title": "Deterministic engine, Worker parity & 20-test suite",
+          "tool": "Antigravity · Cloudflare",
+          "prompt": "Consolidated prompt: Implement deterministic forecasting and financial math in src/engine.ts (day-of-week adjusted 90-day series, 3d vs 28d uplift switch at 25%, rolling 1-day MAE without look-ahead, reserve lock ₹10k, timely settlement filter, shipping-adjusted partial orders, and hard stops for stale stock >48h, below-cost ₹217 promos, paused SKUs, and duplicate orders). Mirror the exact math inside worker/index.ts with Origin allowlisting, 1.6 KB limit, per-isolate rate limit, 11s timeout, and digit/currency stripping. Extend tests/*.mjs to cover all rules and failure gates.",
+          "outcome": "Verified: 20 / 20 automated unit tests passing across decisions.mjs , activity.mjs , and companion.mjs ."
+        },
+        {
+          "id": "AG-03",
+          "title": "Audit & embed inline \"Why AI, Not Rules\" vs. \"Why Rules, Not AI\"",
+          "tool": "Antigravity (3 turns merged)",
+          "prompt": "Consolidated prompt: The hint explaining why Capital uses AI sounds like something a rule-based system could do. Explain honestly where AI is genuinely required versus deterministic rules. Then update Step 1 and Step 3 UI pills directly beside the ? icon (removing duplicate pop-up titles): label Step 1 Why AI, Not Rules (adaptive forecasting 1.3d faster than static 50-unit rule + explanations + feedback) and Step 3 Why Rules, Not AI (reserve lock, cutoff timing, eligibility, fees, and safety blocks).",
+          "outcome": "PM override: Eliminated misleading AI overclaims directly inside the interactive workflow so disciplined AI judgment is immediately visible."
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "Stack selection, scaffold & live Gemini integration",
+      "date": "Dec 22",
+      "entries": [
+        {
+          "id": "CG-04 & CG-05",
+          "title": "Lightweight stack & dual-route GitHub Pages scaffold",
+          "tool": "ChatGPT · Build Planning",
+          "prompt": "Consolidated prompt: Recommend the lightest stack supporting an interactive web app, demand/stock math, simulated scenarios, real AI interaction, and public sharing without paid OpenAI APIs or a backend database. Scaffold separate routes for the gallery ( /razorpay/ ) and merchant prototype ( /razorpay/prototype/ ) portable under a GitHub Pages subpath.",
+          "outcome": "Decision: React 18 + TypeScript + Vite + Recharts + Lucide + thin Cloudflare Worker holding free-tier GEMINI_API_KEY ."
+        },
+        {
+          "id": "CG-06 & CG-07",
+          "title": "Constrained Gemini proxy & merchant what-if intent routing",
+          "tool": "ChatGPT · AI Interaction Spec",
+          "prompt": "Consolidated prompt: Route browser what-if questions (\"spend ₹20,000\", \"order 100 units\", \"avoid borrowing\", \"2 extra days delay\", \"compare advance vs loan\") through a Cloudflare Worker holding GEMINI_API_KEY as an encrypted secret. Recompute plans server-side, constrain Gemini to typed function declarations ( resize_to_budget , resize_to_units , use_cash_only , stress_test_delay , compare_routes ), strip fabricated numbers, and clearly label live model replies versus deterministic fallback.",
+          "outcome": "Result: Safe tool-calling architecture documented in full on Page 6 (Runtime Appendix 1)."
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "title": "Merchant experience design, motion & visual craft",
+      "date": "Dec 22",
+      "entries": [
+        {
+          "id": "CG-08 to CG-11",
+          "title": "Story-led Dew Skincare redesign, visual assets & calm motion",
+          "tool": "ChatGPT · Nano Banana",
+          "prompt": "Consolidated prompt: Redesign the basic prototype into a light, narrative-driven Dew Skincare experience for Priya with store velocity, usable cash, upcoming settlement, and one proactive alert launching the guided 4-step workflow (Identify, Size, Fund, Approve, Outcome). Create cohesive original packshots and store visuals, keep desktop and mobile responsive, prefer calm readable transitions over distracting marquees, and honor reduced-motion settings.",
+          "outcome": "Result: Cohesive Dew Skincare identity powered by optimized WebP packshots and clear guided flow."
+        },
+        {
+          "id": "AG-04",
+          "title": "Hero card deck, auto-cycling tabs, Back navigation & favicon",
+          "tool": "Antigravity (12+ turns merged)",
+          "prompt": "Consolidated prompt: Move the Daily Sunscreen / Gentle Cleanser pill toggles, play/pause button, and step strip outside the bordered hero box so only opportunity content sits inside. Crop empty vertical space proportionally so both cards share uniform height and full width. After testing a continuous Razorpay-style marquee that caused eye fatigue, switch to a calm Rest & Glide deck (5.5s rest, 0.72s glide, pauses only on click, never on hover) with a white progress bar inside the active pill and livelier 2.8s product float. Add auto-cycling tabs with pause/play in Step 2 ( Full , No new credit , Pause ) and Orders ( Impact , Learning , Ledger ), add a Back button on the fixed footer, add a Choose a funding option heading in Step 3, and add the cobalt-prism SVG favicon.",
+          "outcome": "PM override: Rejected fatiguing continuous marquee scrolling after live review and fixed forward-only step navigation."
+        },
+        {
+          "id": "AG-05",
+          "title": "Relocate Store Catalog trigger & remove header clutter",
+          "tool": "Antigravity (3 turns merged)",
+          "prompt": "Consolidated prompt: The top-right rounded Store catalog pill feels out of place. Remove its outer border and (4) count bracket, move it cleanly below the hero workflow row as a floating Store catalog ↓ text cue with gentle vertical motion, and smoothly scroll downward to the catalog table when clicked.",
+          "outcome": "Result: Cleaner header and smoother vertical flow into the ranked SKU catalog."
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "title": "Correctness, Razorpay ecosystem integration & safety gates",
+      "date": "Dec 22 Evening",
+      "entries": [
+        {
+          "id": "CG-12",
+          "title": "Correct \"revenue at risk\" from ₹90,300 to ₹5,600 (24h delay risk)",
+          "tool": "ChatGPT · Calculation Challenge",
+          "prompt": "Consolidated prompt: ₹90,300 is the total potential sales of the full 258-unit order, not the loss from delaying. Recalculate the incremental revenue actually lost by ordering 24 hours later (16 missed units × ₹350 = ₹5,600) and keep forecast-enabled sales, 24h delay risk, estimated net contribution, and post-delivery incremental revenue (₹79,100) clearly separate across every screen.",
+          "outcome": "PM override: Eliminated inflated headline risk claim and aligned financial terminology everywhere."
+        },
+        {
+          "id": "AG-06",
+          "title": "Centralize 24-hour delay risk calculation across engine & UI",
+          "tool": "Antigravity",
+          "prompt": "Consolidated prompt: Replace the old revenue-at-risk display with one centralized computation in src/engine.ts ( missed24h: 16 , delayRisk24h: ₹5,600 , returning 0 when inventory is stale). Surface the same ₹5,600 figure in the hero card, Step 1 details, and explanatory hint to eliminate any drift between math and copy.",
+          "outcome": "Verified: Locked by unit test centralized 24h delay risk and remaining credit limits in tests/decisions.mjs ."
+        },
+        {
+          "id": "CG-13 to CG-17",
+          "title": "Ecosystem integration handoff, ledger, consent & failure stops",
+          "tool": "ChatGPT · Handoff Brief",
+          "prompt": "Consolidated handoff: Continue the existing prototype without replacing it. Make behind-the-scenes Razorpay orchestration visible via typed mock adapters: Magic Checkout velocity, RazorpayX cash, Settlements, conditional Instant Settlements strictly on separate T+2 funds (never double-counting ₹7k T+1 settlement), Capital Advance, conceptual ACDS precheck, and separately consented Demo Lender A enquiry/offer acceptance. Make post-approval execution state-driven with payout/delivery failure halts.",
+          "outcome": "Result: Delivered a complete contract-level integration specification preserving all prior scenarios."
+        },
+        {
+          "id": "AG-07",
+          "title": "Balanced Razorpay labeling, remaining limits & 5-scenario controls",
+          "tool": "Antigravity (7 turns merged)",
+          "prompt": "Consolidated prompt: Implement Razorpay_Integration_Handoff.docx with merchant-friendly balance: keep Home KPIs human ( Sales pace , Usable cash , Settlement · 6h , Inventory sync ) and surface ecosystem names inside Steps 3 to 4 and Orders ( RazorpayX + Settlements , Razorpay Instant Settlements , Razorpay Capital Advance , Partner Loan (Demo Lender A) , Connected Commerce PO , RazorpayX Vendor Payments ). Display remaining credit limit ( advanceRemaining , loanRemaining ) on funding cards so merchants understand why a higher-fee loan would ever be chosen. Restrict Instant Settlement strictly to T+2 funds (0.75% fee, 30m ETA), add mock lender/failure selectors in Evaluator Controls, and trim the 7 scenarios down to the 5 clearest cases ( Cash advance , Own funds , Business loan , Low margin , Outdated stock ) while keeping indices 0..6 intact for Worker parity.",
+          "outcome": "PM override: Eliminated double-counted T+1 settlement liquidity, added missing economic limit context, and cut noisy duplicate scenarios."
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "title": "Expressive agent companion, Activity drawer & guide UX",
+      "date": "Dec 22 – 23",
+      "entries": [
+        {
+          "id": "CG-18 to CG-20",
+          "title": "Companion restraint, simplified Activity & local-first rule",
+          "tool": "ChatGPT · UX Critique",
+          "prompt": "Consolidated prompt: Keep the bottom-right robot compact and tie messages to real deterministic events without technical words like \"local\" or \"simulation\" inside merchant-facing pills (while keeping the overall disclosure honest). Simplify the expanded Activity drawer into a readable stage overview with opt-in details. Suppress companion messages during Guide mode and resume afterward. Keep edits strictly local until explicitly approved for GitHub.",
+          "outcome": "Result: Crisp companion restraint and readable state-linked transparency without sidebar clutter."
+        },
+        {
+          "id": "AG-08",
+          "title": "Expressive AgentPet , SVG z-order fix & Activity drawer flex fix",
+          "tool": "Antigravity (9 turns merged)",
+          "prompt": "Consolidated prompt: Upgrade src/AgentCompanion.tsx with 60 FPS cursor eye-tracking, scroll-synced walking (legs and arms stride as the page scrolls up/down), gliding and pointing in Guide mode, wave hello/hover, and double fist-pump on approval. Fix the SVG z-order bug where arms clipped behind torso and head by rendering petArmLeft / petArmRight after petHeadTrack . Keep the message box strictly above the robot as a compact 1-line pill showing service names (never auto-expanding on tab changes, staying closed until clicked). Fix squished event cards inside the Activity drawer ( flex: 0 0 auto on .drawerEventCard , min-height: 0 on .drawerEventList ).",
+          "outcome": "Verified: Fixed arm clipping and drawer card squishing, confirmed by tests/companion.mjs and tests/activity.mjs ."
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "title": "Growth-capital reframing & shared-capital portfolio",
+      "date": "Dec 23 Morning",
+      "entries": [
+        {
+          "id": "CG-21 & CG-22",
+          "title": "Growth-first enhancement handoff & reconciled option table\n\n**Phase:** Dec 23 (morning) · ChatGPT enhancement handoff  \n**Status:** Consolidated handoff brief (`Razorpay_Track1_Prototype_Enhancement_Handoff.docx`)\n\n> Reframe the solution from a stockout alert to **Growth Capital Optimizer Agent**. Evaluate all 4 SKUs against one shared capital pool (`₹20k` usable cash + `₹7k` timely settlement after `₹10k` reserve lock), ranking `#1 Daily Sunscreen` ahead of `#2 Gentle Cleanser` and recomputing remaining capacity after the first allocation. Compare **Full (`258u / ₹52,100 / +₹29,656 est. net`)**, **No new credit (`132u / ₹26,900 / +₹15,340`)**, and **Pause (`0u / ₹0`)**, renaming `\"Cash-only\"` → `\"No new credit\"`.\n\n## AG-09 — Implement `planPortfolio()`, merge duplicate sections & rename product\n\n**Phase:** Dec 23 (morning) · Google Antigravity  \n**Status:** Consolidated engineering prompt (merged from 5 turns)\n\n> Review `Razorpay_Track1_Prototype_Enhancement_Handoff.docx`, list the required changes, and implement them cleanly without breaking existing scenarios or Worker contracts:\n> - **Shared-capital portfolio engine:** Add `evaluateCandidate()` and `planPortfolio(s, l)` in `src/engine.ts` to evaluate feasible actions per SKU, rank opportunities by positive net contribution (with urgency, lower debt, and forecast confidence as tie-breakers), and reserve cash/settlement/credit capacity sequentially so funds are never double-counted across `#1 Daily Sunscreen` and `#2 Gentle Cleanser`.\n> - **Growth-first reframing & rename:** Rename the app across headers, titles, footer, and copy from *Replenishment Optimizer Agent* to **Growth Capital Optimizer Agent**. Reframe the Home hero around **`Unlock ₹90,300 in 7-day sales.`** (`+₹29,656` est. net, `₹25,100` gap, `₹5,600` 24h delay risk, `14h cutoff`, `Review growth opportunity →`) and update workflow labels to `1. Identify opportunity → 2. Optimize capital → 3. Unlock liquidity → 4. Approve growth → Measure business impact`. Rename `\"Cash-only\"` → `\"No new credit\"`.\n> - **Eliminate redundant UI sections:** Merge the duplicate *Growth opportunities* and *Store catalog* sections on Home into **one unified dynamically ranked `Store catalog`** showing `#1 Top priority`, `#2 Evaluate next`, `Covered`, shared funds pill, sparklines, and `+est. net`. In Step 3 (`3. Unlock liquidity`), remove the redundant 3 summary cards at the top and merge their deltas directly into the right-column option cards (`+₹14,316 vs no credit`, `No new credit (132 units)`, `Pause`).\n> - **Portfolio back-link:** Add a clean **`Portfolio ↗`** link back to `https://saurabhthakre.github.io/`.\n\n**Verification:** Added unit test `shared-capital portfolio ranks by contribution and never double-counts funds` in `tests/decisions.mjs` (`20 / 20` pass).\n\n---\n\n# G. Submission Gallery Website, Museum Visitor & Final Release QA\n\n## CG-23 — Museum gallery UX principles & release checklist\n\n**Phase:** Dec 23 · ChatGPT gallery handoff & QA checklist  \n**Status:** Consolidated prompt\n\n> Design a distinctive 2D museum submission gallery at `/razorpay/` showcasing all five artifacts with a friendly cursor-tracking visitor, accessible `View as list` mode, keyboard focus, reduced-motion support, and single-viewport desktop fit. Before publishing, verify default math, reserve protection, lender consent/failure states, responsive layouts, live Worker fallback, `npm test`, and `npm run build`. Publish only explicitly approved changes to `SaurabhThakre/razorpay`.\n\n## AG-10 — Build articulated 4-directional museum visitor (replacing hopping sprite sheets)\n\n**Phase:** Dec 23 · Google Antigravity  \n**Status:** Consolidated engineering prompt (merged from 7 turns)\n\n> Design a friendly 2D museum visitor (`src/MuseumVisitor.tsx`) styled after my uploaded reference character (neat layered dark wavy hair, dusty-blue bomber jacket, cream tee, cuffed navy trousers, white sneakers, crossbody bag) and provide a `?sheet=1` live directional transition tester before integrating him into the gallery.\n> - **Initial state & interaction:** Start the visitor **seated naturally on the left museum bench** on page load. As soon as I move the mouse **anywhere below the top header** (not just inside the lower stage), stand up and walk smoothly across 4 directions (`left`, `right`, `up`, `down`) toward the cursor. On clicking an exhibit, walk/face the wall and perform a reach gesture with a cobalt touch ripple.\n> - **Natural walking fix (PM override):** Slicing static AI-generated PNG walk frames looked like hopping/floating because both source frames had the same leg forward, and the hair tufts looked awkward. Replace the sliced PNGs with a clean **articulated 4-frame alternating SVG walking engine** synced to actual cursor travel distance (`18px` per frame), smooth out the layered dark hair silhouette, remove unused `public/visitor/` PNGs, and move `onPointerMove` up to `<main className=\"museumMain\">` so tracking never stops near the `Submission gallery` heading.\n\n**Result:** Natural 60 FPS stride-synced 4-directional SVG character integrated seamlessly with zero dead tracking zones.\n\n## AG-11 — Build curved 2D museum gallery, perspective windows & hover-only spotlights\n\n**Phase:** Dec 23 · Google Antigravity  \n**Status:** Consolidated engineering prompt (merged from 10 turns)\n\n> Redesign the Submission Gallery (`/razorpay/`) into a clean **2D flat-editorial architectural museum** matching our homepage palette (`#F8FBFF`, `#EEF4FF`, cobalt `#3366FF`, navy `#141F42`, warm honey-oak benches) — **not** photorealistic and **not** overly cartoonish:\n> - **True 1-point perspective & curved rotunda wall:** Build a full-room SVG architectural backdrop (`MuseumRoomArchitecture`) with angled left/right side walls, perspective-slanted arched mullioned daylight windows, layered clouds/foliage, diagonal sunlight shafts, sculpted white ceramic potted plants, warm honey-oak benches with cast shadows, and a **clearly visible concave curved rotunda back wall** (curved ceiling cornice, curved baseboard, curved stone tile seams, vertical panel seams, and curved brushed-silver track rail) paired with subtle 3D `rotateY` wrap across the 5 frames.\n> - **Thin mitered silver frames & clean single-viewport fit:** Lock desktop view to `height: 100dvh; overflow: hidden` (keeping `View as list` scrollable) and lift the bottom floating pill (`Move to explore · Click an exhibit to open | View as list`) cleanly over the stone floor so **zero scrolling** is required at `1440×820` and `1280×720`. Use thin `3.5px` sharp mitered silver picture borders and remove the permanent blue halo from the center frame.\n> - **Original watercolor thumbnails fitted to frames:** Keep our real watercolor thumbnails instead of generic vector placeholders — seamlessly extending/fitting `demo-thumbnail.webp` (with a crisp bottom media scrubber strip), `product-note-preview.webp`, and `ai-build-log-preview.webp` to uniform `1.08:1` side frames while keeping `prototype-preview.webp` uncropped in the wider center hero (`1.56:1`).\n> - **Hover-only dimmed spotlights & clickable cursor fix:** Keep all 5 track lamps **off at rest** so only the hovered exhibit lights up, dim the beam intensity by more than half for a soft gallery glow, remove `transform-style: preserve-3d` on `.exhibitCol` (which let outer frames slip behind the light cone), and lock `.spotlightRig` to `z-index: 1; pointer-events: none` behind `.exhibitWrap3d` (`z-index: 4`) so the pointer hand cursor displays reliably across every frame and plaque.\n\n**Verification:** Verified visually via headless Chrome screenshots at both `1440×820` and `1280×720` with zero scroll, crisp framing, subtle lighting, and unobstructed click targets.\n\n## AG-12 — Clean exhibit plaques, frameless demo lightbox & modal/download alignment\n\n**Phase:** Dec 23 · Google Antigravity  \n**Status:** Consolidated engineering prompt (merged from 6 turns)\n\n> Polish the final gallery interactions and artifact destinations:\n> - Remove `In prep` and `● Live` labels from the rectangular nameplates beneath the 5 exhibits so each plaque displays only the clean title (keep status indicators inside `View as list`).\n> - Open **Interactive prototype** in a **new tab** (`target=\"_blank\"`).\n> - Embed the **90-second demo** (`https://youtu.be/Fxy4uxMmd0o`) inside a **frameless `16:9` zoom lightbox** (`VideoModal`) — zero white dialog box, no extra header or footer text, just the floating video, blurred dark backdrop, and a corner `×` button that unmounts the iframe to stop playback. Set `cc_load_policy=0&iv_load_policy=3` *(and advise on permanently disabling auto-generated subtitles in YouTube Studio so they never overlap built-in captions)*.\n> - Sync the **Product Note** and **AI Build Log** gallery modals with direct downloads named **`Product Note.pdf`** and **`AI Build Log.pdf`**, and drop the redundant `\"AI Build Log: \"` prefix from the modal heading so it matches the Product Note (`Growth Capital Optimizer Agent`).\n\n**Result:** Clean, cohesive gallery modal experience with zero extra chrome.\n\n## AG-13 — Regression verification & controlled GitHub Pages deployment\n\n**Phase:** Dec 22–23 · Google Antigravity  \n**Status:** Consolidated engineering prompt\n\n> Only after I explicitly authorize publishing, pull/rebase `origin/main` in the separate public repo clone, sync strictly `src/`, `public/`, and `tests/` (excluding `.DS_Store`, secrets, `.env` files, handoff `.docx`/`.pdf` briefs, and confidential campus documents), run `npm test` (`20/20` pass) and `tsc --noEmit && vite build`, commit with a clear message, push to `SaurabhThakre/razorpay`, watch the GitHub Actions Pages workflow (`Build and deploy Restock`) succeed, and confirm HTTP `200` responses across `/razorpay/`, `/razorpay/prototype/`, `/razorpay/Product%20Note.pdf`, and `/razorpay/AI%20Build%20Log.pdf`.\n\n**Verified release:** Commit [`8e11a76`](https://github.com/SaurabhThakre/razorpay/commit/8e11a76a54f2f0776a566aac6a4ad9fc0f079e71) deployed cleanly via GitHub Actions workflow `51319277785`; all public URLs confirmed HTTP `200`.\n\n---\n\n# 3. Human Product Judgment: Key Rejected or Corrected AI Outputs\n\n| AI-Assisted Starting Point / Bug | My Correction / Override | Verified Result |\n|---|---|---|\n| Unbounded loan option without timing/limit awareness | Challenged whether cash advance covers it and if a loan arrives in time; required remaining credit limit visibility | Timely advance preferred; separately consented fallback loan; no-new-credit partial option |\n| AI suggested inside financial allocation & lending decisions | Asked why Capital needs AI; enforced hard split between forecasting/explanations/form pre-filling and deterministic rules | Reserve lock (`₹10k`), cutoffs, margins, and consent gates strictly code-enforced; inline `Why AI` / `Why Rules` hints |\n| Headline `₹90,300` labeled \"revenue at risk\" | Distinguished full order-enabled sales (`₹90,300`) from incremental 1-day delay loss | Corrected **`₹5,600`** 24h delay risk (`16 × ₹350`) |\n| Double-counted `₹7,000` T+1 settlement alongside Instant Settlement | Enforced one shared dated ledger; Instant Settlement applies only to separate T+2 funds | Zero phantom liquidity across single and multi-SKU plans |\n| Independent SKU plans each assuming full `₹27k` cash | Reframed to shared-capital portfolio optimization (`planPortfolio()`) | `#1 Daily Sunscreen` allocated first; `#2 Gentle Cleanser` recomputed on remaining funds |\n| Fatiguing continuous marquee scroll & hopping AI walk sprites | Stopped marquee after eye fatigue; replaced static PNG slices with articulated 4-frame SVG walker | Calm 5.5s card deck + smooth travel-synced visitor movement |\n| Spotlight cone overlapping frame cursor & permanent hero glow | Removed `preserve-3d` parent trap; turned spotlights off at rest, dimmed beam 50%, locked behind frames | Soft gallery lighting + reliable hand cursor on all 5 frames |\n| Technical jargon (`\"local engine\"`, raw event telemetry) | Rewrote into plain merchant copy; compact 1-line pill above robot; opt-in Activity drawer | Clear merchant-facing UX with honest simulation disclosure |\n| Over-engineered gallery badges & white modal box around demo video | Removed status tags on museum plaques; built frameless `16:9` lightbox | Cohesive, distraction-free submission gallery |\n\n---\n\n# 4. Traceability: Aligned Milestones & Public Commits\n\n| Stage | ChatGPT IDs | Antigravity IDs | Verified Repo Artifact / Commit |\n|---|---|---|---|\n| Feasibility specs, AI boundaries & engine/test setup | CG-01–03 | AG-01, AG-02, AG-03 | [src/engine.ts](https://github.com/SaurabhThakre/razorpay/blob/main/src/engine.ts), [3ca132b](https://github.com/SaurabhThakre/razorpay/commit/3ca132bde62250337bd60860ff07b6f70a19f2a3) |\n| Stack scaffold, live Gemini Worker & what-if routing | CG-04–07 | AG-02 | [worker/index.ts](https://github.com/SaurabhThakre/razorpay/blob/main/worker/index.ts) |\n| Story-led UI, calm hero deck, back button & catalog cue | CG-08–11 | AG-04, AG-05 | [01455b5](https://github.com/SaurabhThakre/razorpay/commit/01455b54a5ebcb677c5f532695a5368d4897cc8b), [a3014ab](https://github.com/SaurabhThakre/razorpay/commit/a3014ab399d1070c94a1986b98c6ae04d1a5dbf3) |\n| Delay risk, ecosystem orchestration, limits, consent & guards | CG-12–17 | AG-06, AG-07 | [3f70212](https://github.com/SaurabhThakre/razorpay/commit/3f70212b3d029960cc406253da8b7937c8529d80) |\n| Expressive companion, SVG z-order & Activity drawer | CG-18–20 | AG-08 | [2a19a99](https://github.com/SaurabhThakre/razorpay/commit/2a19a99dea47ec155e8690eb6bec47fb8fc27673) |\n| Growth-capital reframing & shared-capital portfolio | CG-21–22 | AG-09 | [24d3a4d](https://github.com/SaurabhThakre/razorpay/commit/24d3a4d93718f328e247bb708023ff3ea677310b) |\n| Curved 2D museum gallery, visitor, lightbox & release | CG-23 | AG-10–13 | [8e11a76](https://github.com/SaurabhThakre/razorpay/commit/8e11a76a54f2f0776a566aac6a4ad9fc0f079e71) |\n\n---\n\n# 5. Known Limitations, Risks & Verification Steps\n\n### Known Limitations & Risks\n- **Synthetic data & simulated integrations:** Dew Skincare sales, inventory, Razorpay balances, conceptual ACDS prechecks, and Demo Lender A offers are synthetic and simulated. Real payment data alone does not hold SKU inventory or generate supplier POs — connected store and supplier feeds are required in production.\n- **No live lending, KYC, or money movement:** No real credit enquiry, underwriting, or RazorpayX vendor payout executes.\n- **Prototype security boundaries:** The Cloudflare Worker's `Origin` check and isolate-local rate limit protect public demo usage but are **not** production authentication. Production requires merchant OAuth, shared distributed rate limiting, immutable audit logs, and idempotent payout keys.\n- **LLM reliability & forecast error:** Gemini API calls have an `11s` timeout and free-tier quota constraints (mitigated by deterministic fallback). Demand surges can revert; hard stops block stale inventory (`>48h`) and non-positive margins.\n- **YouTube auto-captions on embedded video:** `cc_load_policy=0` requests CC off, but permanently preventing auto-caption overlap requires deleting/unpublishing the auto-generated subtitle track in YouTube Studio.\n\n### Verification Steps Executed\n```bash\n# 1. Automated unit & guardrail tests (20 / 20 passing)\nnpm test\n# Covers: baseline/delivery math, reserve lock, manual overrides, 24h delay risk,\n# conditional Instant Settlement, shared-capital portfolio ranking, Worker origin\n# checks, tool-call validation, lender consent gates & payout failure halts.\n\n# 2. Strict TypeScript check & Vite production bundle (0 errors)\nnpm run build   # tsc --noEmit && vite build\n\n# 3. Headless Chrome visual QA\n# Verified single-viewport fit (1440×820 & 1280×720), hover spotlight z-order\n# and clickable pointer cursor on all 5 frames, live modals & video lightbox.\n\n# 4. Public deployment health check (GitHub Pages)\n# Confirmed HTTP 200 on /, /prototype/, Product Note.pdf & AI Build Log.pdf.\n```\n\n---\n\n# Runtime Appendix 1 — Live Gemini Worker Prompts (In Prototype)\n\n**Purpose:** Distinguish AI used *to build* the product from AI running *inside* the working product. These excerpts match the live `worker/index.ts` calling the Google Gemini Interactions API with model identifier `gemini-helium`.\n\n## R-01. Natural-language what-if intent-routing prompt\n\n```text\nYou are a safe replenishment planning router for a fictional D2C skincare store. Translate the merchant's what-if question into exactly one tool call. Never place an order. Store context: [JSON.stringify(brief)] Merchant question: [JSON.stringify(cleanQuestion)]\n```\n\n`brief` is a server-computed JSON snapshot containing product, current/max recommended units, unit cost, shipping, invoice, eligible available funds, shortfall, cash-funded units, feasibility, stockout horizon, lead time, cutoff window, and chosen route. Merchant input is bounded to 180 characters.\n\n| Registered Tool | Parameters | Purpose |\n|---|---|---|\n| `resize_to_budget` | `max_spend_rupees`, `explanation` | Merchant sets a maximum total invoice spend |\n| `resize_to_units` | `units`, `explanation` | Merchant requests a specific order quantity |\n| `use_cash_only` | `explanation` | Merchant wants to avoid borrowing, loans, or credit fees |\n| `stress_test_delay` | `extra_days`, `explanation` | Evaluates 1–3 extra supplier delivery days |\n| `compare_routes` | `explanation` | Compares funding vs. no-new-credit alternatives |\n\nAll model-generated `explanation` strings are capped in length and stripped/rejected if they contain digits or currency symbols (`0-9`, `₹`, `$`, `<`, `>`). The Worker recalculates every rupee figure via deterministic `engine.ts` rules.\n\n## R-02. Explicit explanation / no-borrow control prompt\n\n```text\nSelect exactly one planning tool for this fictional skincare store. Call it now. Do not place an order.\n```\n\nAppended with server-computed context JSON and UI-authoritative goal (`avoid borrowing` or `explain current plan`). Registers `cash_order`, `hold_order`, `funded_order`, and `own_funds`; mismatched returned tool choices are rejected with HTTP `422`.\n\n## R-03. Architectural guardrails constraining runtime prompts",
+          "tool": "ChatGPT · Full Markdown Log",
+          "prompt": "Consolidated prompt: ",
+          "outcome": "Additional prompt detail from the full Markdown log (the PDF combines this work with the engineering milestones)."
+        },
+        {
+          "id": "AG-09",
+          "title": "planPortfolio() , duplicate-card merge & rename (with CG-21/22)",
+          "tool": "Antigravity (5 turns merged)",
+          "prompt": "Consolidated prompt: Implement Razorpay_Track1_Prototype_Enhancement_Handoff.docx : add evaluateCandidate() and planPortfolio(s, l) in src/engine.ts to evaluate feasible actions across all 4 SKUs, rank by positive net contribution, and allocate shared ₹27k funds sequentially so #1 Daily Sunscreen never double-counts liquidity with #2 Gentle Cleanser. Rename the product to Growth Capital Optimizer Agent, reframe the Home hero around Unlock ₹90,300 in 7-day sales (+₹29,656 est. net, ₹25,100 gap, ₹5,600 24h risk, 14h cutoff), rename \"Cash-only\" to \"No new credit\", merge duplicate catalog sections into one dynamically ranked Store catalog , merge Step 3's top 3 summary cards into the right-column options, and add a Portfolio ↗ link.",
+          "outcome": "Verified: Covered by unit test shared-capital portfolio ranks by contribution and never double-counts funds ."
+        }
+      ]
+    },
+    {
+      "id": "G",
+      "title": "Submission gallery website, visitor & final release QA",
+      "date": "Dec 23 Afternoon",
+      "entries": [
+        {
+          "id": "CG-23",
+          "title": "Museum gallery UX principles & release checklist\n\n**Phase:** Dec 23 · ChatGPT gallery handoff & QA checklist  \n**Status:** Consolidated prompt\n\n> Design a distinctive 2D museum submission gallery at `/razorpay/` showcasing all five artifacts with a friendly cursor-tracking visitor, accessible `View as list` mode, keyboard focus, reduced-motion support, and single-viewport desktop fit. Before publishing, verify default math, reserve protection, lender consent/failure states, responsive layouts, live Worker fallback, `npm test`, and `npm run build`. Publish only explicitly approved changes to `SaurabhThakre/razorpay`.\n\n## AG-10 — Build articulated 4-directional museum visitor (replacing hopping sprite sheets)\n\n**Phase:** Dec 23 · Google Antigravity  \n**Status:** Consolidated engineering prompt (merged from 7 turns)\n\n> Design a friendly 2D museum visitor (`src/MuseumVisitor.tsx`) styled after my uploaded reference character (neat layered dark wavy hair, dusty-blue bomber jacket, cream tee, cuffed navy trousers, white sneakers, crossbody bag) and provide a `?sheet=1` live directional transition tester before integrating him into the gallery.\n> - **Initial state & interaction:** Start the visitor **seated naturally on the left museum bench** on page load. As soon as I move the mouse **anywhere below the top header** (not just inside the lower stage), stand up and walk smoothly across 4 directions (`left`, `right`, `up`, `down`) toward the cursor. On clicking an exhibit, walk/face the wall and perform a reach gesture with a cobalt touch ripple.\n> - **Natural walking fix (PM override):** Slicing static AI-generated PNG walk frames looked like hopping/floating because both source frames had the same leg forward, and the hair tufts looked awkward. Replace the sliced PNGs with a clean **articulated 4-frame alternating SVG walking engine** synced to actual cursor travel distance (`18px` per frame), smooth out the layered dark hair silhouette, remove unused `public/visitor/` PNGs, and move `onPointerMove` up to `<main className=\"museumMain\">` so tracking never stops near the `Submission gallery` heading.\n\n**Result:** Natural 60 FPS stride-synced 4-directional SVG character integrated seamlessly with zero dead tracking zones.\n\n## AG-11 — Build curved 2D museum gallery, perspective windows & hover-only spotlights\n\n**Phase:** Dec 23 · Google Antigravity  \n**Status:** Consolidated engineering prompt (merged from 10 turns)\n\n> Redesign the Submission Gallery (`/razorpay/`) into a clean **2D flat-editorial architectural museum** matching our homepage palette (`#F8FBFF`, `#EEF4FF`, cobalt `#3366FF`, navy `#141F42`, warm honey-oak benches) — **not** photorealistic and **not** overly cartoonish:\n> - **True 1-point perspective & curved rotunda wall:** Build a full-room SVG architectural backdrop (`MuseumRoomArchitecture`) with angled left/right side walls, perspective-slanted arched mullioned daylight windows, layered clouds/foliage, diagonal sunlight shafts, sculpted white ceramic potted plants, warm honey-oak benches with cast shadows, and a **clearly visible concave curved rotunda back wall** (curved ceiling cornice, curved baseboard, curved stone tile seams, vertical panel seams, and curved brushed-silver track rail) paired with subtle 3D `rotateY` wrap across the 5 frames.\n> - **Thin mitered silver frames & clean single-viewport fit:** Lock desktop view to `height: 100dvh; overflow: hidden` (keeping `View as list` scrollable) and lift the bottom floating pill (`Move to explore · Click an exhibit to open | View as list`) cleanly over the stone floor so **zero scrolling** is required at `1440×820` and `1280×720`. Use thin `3.5px` sharp mitered silver picture borders and remove the permanent blue halo from the center frame.\n> - **Original watercolor thumbnails fitted to frames:** Keep our real watercolor thumbnails instead of generic vector placeholders — seamlessly extending/fitting `demo-thumbnail.webp` (with a crisp bottom media scrubber strip), `product-note-preview.webp`, and `ai-build-log-preview.webp` to uniform `1.08:1` side frames while keeping `prototype-preview.webp` uncropped in the wider center hero (`1.56:1`).\n> - **Hover-only dimmed spotlights & clickable cursor fix:** Keep all 5 track lamps **off at rest** so only the hovered exhibit lights up, dim the beam intensity by more than half for a soft gallery glow, remove `transform-style: preserve-3d` on `.exhibitCol` (which let outer frames slip behind the light cone), and lock `.spotlightRig` to `z-index: 1; pointer-events: none` behind `.exhibitWrap3d` (`z-index: 4`) so the pointer hand cursor displays reliably across every frame and plaque.\n\n**Verification:** Verified visually via headless Chrome screenshots at both `1440×820` and `1280×720` with zero scroll, crisp framing, subtle lighting, and unobstructed click targets.\n\n## AG-12 — Clean exhibit plaques, frameless demo lightbox & modal/download alignment\n\n**Phase:** Dec 23 · Google Antigravity  \n**Status:** Consolidated engineering prompt (merged from 6 turns)\n\n> Polish the final gallery interactions and artifact destinations:\n> - Remove `In prep` and `● Live` labels from the rectangular nameplates beneath the 5 exhibits so each plaque displays only the clean title (keep status indicators inside `View as list`).\n> - Open **Interactive prototype** in a **new tab** (`target=\"_blank\"`).\n> - Embed the **90-second demo** (`https://youtu.be/Fxy4uxMmd0o`) inside a **frameless `16:9` zoom lightbox** (`VideoModal`) — zero white dialog box, no extra header or footer text, just the floating video, blurred dark backdrop, and a corner `×` button that unmounts the iframe to stop playback. Set `cc_load_policy=0&iv_load_policy=3` *(and advise on permanently disabling auto-generated subtitles in YouTube Studio so they never overlap built-in captions)*.\n> - Sync the **Product Note** and **AI Build Log** gallery modals with direct downloads named **`Product Note.pdf`** and **`AI Build Log.pdf`**, and drop the redundant `\"AI Build Log: \"` prefix from the modal heading so it matches the Product Note (`Growth Capital Optimizer Agent`).\n\n**Result:** Clean, cohesive gallery modal experience with zero extra chrome.\n\n## AG-13 — Regression verification & controlled GitHub Pages deployment\n\n**Phase:** Dec 22–23 · Google Antigravity  \n**Status:** Consolidated engineering prompt\n\n> Only after I explicitly authorize publishing, pull/rebase `origin/main` in the separate public repo clone, sync strictly `src/`, `public/`, and `tests/` (excluding `.DS_Store`, secrets, `.env` files, handoff `.docx`/`.pdf` briefs, and confidential campus documents), run `npm test` (`20/20` pass) and `tsc --noEmit && vite build`, commit with a clear message, push to `SaurabhThakre/razorpay`, watch the GitHub Actions Pages workflow (`Build and deploy Restock`) succeed, and confirm HTTP `200` responses across `/razorpay/`, `/razorpay/prototype/`, `/razorpay/Product%20Note.pdf`, and `/razorpay/AI%20Build%20Log.pdf`.\n\n**Verified release:** Commit [`8e11a76`](https://github.com/SaurabhThakre/razorpay/commit/8e11a76a54f2f0776a566aac6a4ad9fc0f079e71) deployed cleanly via GitHub Actions workflow `51319277785`; all public URLs confirmed HTTP `200`.\n\n---\n\n# 3. Human Product Judgment: Key Rejected or Corrected AI Outputs\n\n| AI-Assisted Starting Point / Bug | My Correction / Override | Verified Result |\n|---|---|---|\n| Unbounded loan option without timing/limit awareness | Challenged whether cash advance covers it and if a loan arrives in time; required remaining credit limit visibility | Timely advance preferred; separately consented fallback loan; no-new-credit partial option |\n| AI suggested inside financial allocation & lending decisions | Asked why Capital needs AI; enforced hard split between forecasting/explanations/form pre-filling and deterministic rules | Reserve lock (`₹10k`), cutoffs, margins, and consent gates strictly code-enforced; inline `Why AI` / `Why Rules` hints |\n| Headline `₹90,300` labeled \"revenue at risk\" | Distinguished full order-enabled sales (`₹90,300`) from incremental 1-day delay loss | Corrected **`₹5,600`** 24h delay risk (`16 × ₹350`) |\n| Double-counted `₹7,000` T+1 settlement alongside Instant Settlement | Enforced one shared dated ledger; Instant Settlement applies only to separate T+2 funds | Zero phantom liquidity across single and multi-SKU plans |\n| Independent SKU plans each assuming full `₹27k` cash | Reframed to shared-capital portfolio optimization (`planPortfolio()`) | `#1 Daily Sunscreen` allocated first; `#2 Gentle Cleanser` recomputed on remaining funds |\n| Fatiguing continuous marquee scroll & hopping AI walk sprites | Stopped marquee after eye fatigue; replaced static PNG slices with articulated 4-frame SVG walker | Calm 5.5s card deck + smooth travel-synced visitor movement |\n| Spotlight cone overlapping frame cursor & permanent hero glow | Removed `preserve-3d` parent trap; turned spotlights off at rest, dimmed beam 50%, locked behind frames | Soft gallery lighting + reliable hand cursor on all 5 frames |\n| Technical jargon (`\"local engine\"`, raw event telemetry) | Rewrote into plain merchant copy; compact 1-line pill above robot; opt-in Activity drawer | Clear merchant-facing UX with honest simulation disclosure |\n| Over-engineered gallery badges & white modal box around demo video | Removed status tags on museum plaques; built frameless `16:9` lightbox | Cohesive, distraction-free submission gallery |\n\n---\n\n# 4. Traceability: Aligned Milestones & Public Commits\n\n| Stage | ChatGPT IDs | Antigravity IDs | Verified Repo Artifact / Commit |\n|---|---|---|---|\n| Feasibility specs, AI boundaries & engine/test setup | CG-01–03 | AG-01, AG-02, AG-03 | [src/engine.ts](https://github.com/SaurabhThakre/razorpay/blob/main/src/engine.ts), [3ca132b](https://github.com/SaurabhThakre/razorpay/commit/3ca132bde62250337bd60860ff07b6f70a19f2a3) |\n| Stack scaffold, live Gemini Worker & what-if routing | CG-04–07 | AG-02 | [worker/index.ts](https://github.com/SaurabhThakre/razorpay/blob/main/worker/index.ts) |\n| Story-led UI, calm hero deck, back button & catalog cue | CG-08–11 | AG-04, AG-05 | [01455b5](https://github.com/SaurabhThakre/razorpay/commit/01455b54a5ebcb677c5f532695a5368d4897cc8b), [a3014ab](https://github.com/SaurabhThakre/razorpay/commit/a3014ab399d1070c94a1986b98c6ae04d1a5dbf3) |\n| Delay risk, ecosystem orchestration, limits, consent & guards | CG-12–17 | AG-06, AG-07 | [3f70212](https://github.com/SaurabhThakre/razorpay/commit/3f70212b3d029960cc406253da8b7937c8529d80) |\n| Expressive companion, SVG z-order & Activity drawer | CG-18–20 | AG-08 | [2a19a99](https://github.com/SaurabhThakre/razorpay/commit/2a19a99dea47ec155e8690eb6bec47fb8fc27673) |\n| Growth-capital reframing & shared-capital portfolio | CG-21–22 | AG-09 | [24d3a4d](https://github.com/SaurabhThakre/razorpay/commit/24d3a4d93718f328e247bb708023ff3ea677310b) |\n| Curved 2D museum gallery, visitor, lightbox & release | CG-23 | AG-10–13 | [8e11a76](https://github.com/SaurabhThakre/razorpay/commit/8e11a76a54f2f0776a566aac6a4ad9fc0f079e71) |\n\n---\n\n# 5. Known Limitations, Risks & Verification Steps\n\n### Known Limitations & Risks\n- **Synthetic data & simulated integrations:** Dew Skincare sales, inventory, Razorpay balances, conceptual ACDS prechecks, and Demo Lender A offers are synthetic and simulated. Real payment data alone does not hold SKU inventory or generate supplier POs — connected store and supplier feeds are required in production.\n- **No live lending, KYC, or money movement:** No real credit enquiry, underwriting, or RazorpayX vendor payout executes.\n- **Prototype security boundaries:** The Cloudflare Worker's `Origin` check and isolate-local rate limit protect public demo usage but are **not** production authentication. Production requires merchant OAuth, shared distributed rate limiting, immutable audit logs, and idempotent payout keys.\n- **LLM reliability & forecast error:** Gemini API calls have an `11s` timeout and free-tier quota constraints (mitigated by deterministic fallback). Demand surges can revert; hard stops block stale inventory (`>48h`) and non-positive margins.\n- **YouTube auto-captions on embedded video:** `cc_load_policy=0` requests CC off, but permanently preventing auto-caption overlap requires deleting/unpublishing the auto-generated subtitle track in YouTube Studio.\n\n### Verification Steps Executed\n```bash\n# 1. Automated unit & guardrail tests (20 / 20 passing)\nnpm test\n# Covers: baseline/delivery math, reserve lock, manual overrides, 24h delay risk,\n# conditional Instant Settlement, shared-capital portfolio ranking, Worker origin\n# checks, tool-call validation, lender consent gates & payout failure halts.\n\n# 2. Strict TypeScript check & Vite production bundle (0 errors)\nnpm run build   # tsc --noEmit && vite build\n\n# 3. Headless Chrome visual QA\n# Verified single-viewport fit (1440×820 & 1280×720), hover spotlight z-order\n# and clickable pointer cursor on all 5 frames, live modals & video lightbox.\n\n# 4. Public deployment health check (GitHub Pages)\n# Confirmed HTTP 200 on /, /prototype/, Product Note.pdf & AI Build Log.pdf.\n```\n\n---\n\n# Runtime Appendix 1 — Live Gemini Worker Prompts (In Prototype)\n\n**Purpose:** Distinguish AI used *to build* the product from AI running *inside* the working product. These excerpts match the live `worker/index.ts` calling the Google Gemini Interactions API with model identifier `gemini-helium`.\n\n## R-01. Natural-language what-if intent-routing prompt\n\n```text\nYou are a safe replenishment planning router for a fictional D2C skincare store. Translate the merchant's what-if question into exactly one tool call. Never place an order. Store context: [JSON.stringify(brief)] Merchant question: [JSON.stringify(cleanQuestion)]\n```\n\n`brief` is a server-computed JSON snapshot containing product, current/max recommended units, unit cost, shipping, invoice, eligible available funds, shortfall, cash-funded units, feasibility, stockout horizon, lead time, cutoff window, and chosen route. Merchant input is bounded to 180 characters.\n\n| Registered Tool | Parameters | Purpose |\n|---|---|---|\n| `resize_to_budget` | `max_spend_rupees`, `explanation` | Merchant sets a maximum total invoice spend |\n| `resize_to_units` | `units`, `explanation` | Merchant requests a specific order quantity |\n| `use_cash_only` | `explanation` | Merchant wants to avoid borrowing, loans, or credit fees |\n| `stress_test_delay` | `extra_days`, `explanation` | Evaluates 1–3 extra supplier delivery days |\n| `compare_routes` | `explanation` | Compares funding vs. no-new-credit alternatives |\n\nAll model-generated `explanation` strings are capped in length and stripped/rejected if they contain digits or currency symbols (`0-9`, `₹`, `$`, `<`, `>`). The Worker recalculates every rupee figure via deterministic `engine.ts` rules.\n\n## R-02. Explicit explanation / no-borrow control prompt\n\n```text\nSelect exactly one planning tool for this fictional skincare store. Call it now. Do not place an order.\n```\n\nAppended with server-computed context JSON and UI-authoritative goal (`avoid borrowing` or `explain current plan`). Registers `cash_order`, `hold_order`, `funded_order`, and `own_funds`; mismatched returned tool choices are rejected with HTTP `422`.\n\n## R-03. Architectural guardrails constraining runtime prompts",
+          "tool": "ChatGPT · Full Markdown Log",
+          "prompt": "Consolidated prompt: ",
+          "outcome": "Additional prompt detail from the full Markdown log (the PDF combines this work with the engineering milestones)."
+        },
+        {
+          "id": "AG-10",
+          "title": "Articulated 4-directional museum visitor (replacing hopping PNGs)",
+          "tool": "Antigravity (7 turns merged)",
+          "prompt": "Consolidated prompt: Build a 2D museum visitor styled after my reference character (layered dark wavy hair, dusty-blue bomber jacket, cream tee, cuffed navy trousers, crossbody bag) with a ?sheet=1 live transition tester. Start him seated on the left museum bench, standing to walk smoothly across 4 directions toward the mouse anywhere below the header ( onPointerMove on <main className=\"museumMain\"> ), and reaching with a cobalt ripple on click. Replace sliced static AI PNG walk frames (which looked like hopping because both had the same leg forward) with a clean articulated 4-frame alternating SVG walking engine synced to travel distance (18px/frame) and fix awkward hair tufts.",
+          "outcome": "PM override: Replaced unnatural AI-sliced sprite sheets with smooth 60 FPS stride-synced vector motion and removed unused PNGs."
+        },
+        {
+          "id": "AG-11",
+          "title": "Curved 2D museum gallery, perspective windows & hover-only spotlights",
+          "tool": "Antigravity (10 turns merged)",
+          "prompt": "Consolidated prompt: Build a clean 2D flat-editorial museum matching our homepage palette (not photorealistic, not overly cartoonish): angled 1-point perspective side walls with arched mullioned daylight windows, white ceramic potted plants, warm honey-oak benches, and a visible concave curved rotunda back wall (curved ceiling cornice, baseboard, stone tile seams, vertical seams, and curved brushed-silver rail) with subtle 3D rotateY wrap. Lock desktop to height: 100dvh (zero scroll at 1440×820 and 1280×720 ). Keep our original watercolor thumbnails fitted cleanly to thin mitered silver frames. Turn all 5 spotlights off at rest, dim hover beam 50%, remove preserve-3d parent trap, and lock .spotlightRig behind frames ( z-index: 1 , pointer-events: none ) so hand cursors always show.",
+          "outcome": "Verified: Fixed cursor blocking over light cones and verified zero-scroll fit via headless Chrome screenshots."
+        },
+        {
+          "id": "AG-12 & AG-13",
+          "title": "Clean plaques, frameless video lightbox & controlled GitHub deploy",
+          "tool": "Antigravity · GitHub (6 turns)",
+          "prompt": "Consolidated prompt: Remove In prep / ● Live tags from museum plaques (keep in View as list ). Open Interactive prototype in a new tab. Embed the 90s demo ( youtu.be/Fxy4uxMmd0o ) inside a frameless 16:9 zoom lightbox ( VideoModal ) with no white box/header/footer, setting cc_load_policy=0&iv_load_policy=3 . Align download filenames to Product Note.pdf and AI Build Log.pdf . Only upon explicit approval, sync src/ , public/ , and tests/ (zero secrets/campus PDFs) to SaurabhThakre/razorpay , run npm test + npm run build , push to main , watch Pages workflow succeed, and confirm HTTP 200 on all live URLs.",
+          "outcome": "Verified release: Commit 8e11a76 deployed via GitHub Actions workflow 51319277785 (all endpoints HTTP 200)."
+        }
+      ]
+    }
+  ],
+  "overridesIntro": "Concrete examples demonstrating that AI accelerated execution while I retained ownership of financial accuracy, trust boundaries, UX restraint, and honest scoping.",
+  "overrides": [
+    [
+      "AI-ASSISTED STARTING POINT / BUG",
+      "MY CORRECTION / OVERRIDE",
+      "VERIFIED RESULT"
+    ],
+    [
+      "Unbounded loan option without timing or limit awareness",
+      "Challenged whether existing cash advance is sufficient and whether a loan arrives before cutoff. Required remaining credit limit visibility.",
+      "Timely advance preferred. Separately consented fallback loan. No-new-credit partial option."
+    ],
+    [
+      "AI suggested inside financial allocation & lending decisions",
+      "Asked why Capital needs AI. Enforced hard split between forecasting/explanations/form pre-filling and deterministic code rules.",
+      "₹10k reserve lock, cutoffs, margins & consent enforced by code. Inline Why AI / Why Rules pills."
+    ],
+    [
+      "Headline ₹90,300 labeled \"revenue at risk\"",
+      "Separated total forecast-enabled sales ( ₹90,300 ) from actual incremental loss caused by delaying 24 hours.",
+      "Corrected ₹5,600 24h delay risk (16 missed units × ₹350) across engine, cards & hints."
+    ],
+    [
+      "Double-counted ₹7,000 T+1 settlement alongside Instant Settlement",
+      "Enforced one shared dated liquidity ledger. Restricted Instant Settlement strictly to separate later T+2 receivables (0.75% fee).",
+      "Zero phantom liquidity across single-SKU and multi-SKU portfolio plans."
+    ],
+    [
+      "Independent SKU plans each assuming full ₹27k cash",
+      "Reframed around shared-capital portfolio prioritization via sequential ledger recomputation ( planPortfolio() ).",
+      "#1 Daily Sunscreen allocated first. #2 Gentle Cleanser recomputed on remaining funds."
+    ],
+    [
+      "Fatiguing continuous marquee scroll & hopping AI walk sprites",
+      "Stopped marquee after live eye fatigue. Replaced static AI-sliced PNG walk frames (identical legs) with articulated SVG walker.",
+      "Calm 5.5s Rest & Glide deck + smooth 4-frame stride- synced 2D museum visitor."
+    ],
+    [
+      "Spotlight cone overlapping frame cursor & permanent center glow",
+      "Removed preserve-3d parent trap. Turned spotlights off at rest, dimmed beam 50%, locked strictly behind frames.",
+      "Soft refined gallery lighting and reliable clickable hand cursor across all 5 exhibits."
+    ],
+    [
+      "Technical jargon (\"local engine\", raw event telemetry)",
+      "Rewrote copy into plain merchant English. Kept compact 1-line pill above robot and moved telemetry to opt-in Activity drawer.",
+      "Clear merchant-facing UX paired with honest overall simulation disclosure badges."
+    ],
+    [
+      "Cluttered gallery plaques & white modal box around demo video",
+      "Removed In prep / Live text from plaques. Built frameless 16:9 YouTube lightbox with zero extra text chrome.",
+      "Distraction-free, museum-grade single-viewport submission gallery."
+    ]
+  ],
+  "traceIntro": "Every consolidated prompt ID maps directly to verified files and public commits in github.com/SaurabhThakre/razorpay .",
+  "trace": [
+    [
+      "BUILD STAGE",
+      "CHATGPT IDS",
+      "ANTIGRAVITY IDS",
+      "VERIFIED REPOSITORY ARTIFACT / COMMIT"
+    ],
+    [
+      "Feasibility specs, AI boundaries & engine",
+      "CG-01 to CG-03",
+      "AG-01 , AG-02 , AG-03",
+      "src/engine.ts · commit 3ca132b"
+    ],
+    [
+      "Stack scaffold, live Gemini Worker & routing",
+      "CG-04 to CG-07",
+      "AG-02",
+      "worker/index.ts · tests/decisions.mjs"
+    ],
+    [
+      "Story-led UI, calm deck, Back & catalog cue",
+      "CG-08 to CG-11",
+      "AG-04 , AG-05",
+      "commits 01455b5 , a3014ab"
+    ],
+    [
+      "Delay risk, Razorpay orchestration & safety",
+      "CG-12 to CG-17",
+      "AG-06 , AG-07",
+      "commit 3f70212 · src/activityTimeline.ts"
+    ],
+    [
+      "Expressive companion, z-order & Activity drawer",
+      "CG-18 to CG-20",
+      "AG-08",
+      "commit 2a19a99 · src/AgentCompanion.tsx"
+    ],
+    [
+      "Growth-capital reframing & portfolio engine",
+      "CG-21 , CG-22",
+      "AG-09",
+      "commit 24d3a4d · planPortfolio()"
+    ],
+    [
+      "Curved 2D gallery, visitor, lightbox & release",
+      "CG-23",
+      "AG-10 to AG-13",
+      "commit 8e11a76 · Actions run 51319277785"
+    ]
+  ],
+  "whyTitle": "Why This Split Matters for Razorpay",
+  "why": "Financial AI products fail when LLMs are asked to invent rupee values, skip consent, or silently trigger payouts. By documenting both where AI accelerated engineering velocity (36-hour solo ship with 20 automated tests) and where I explicitly overrode or constrained AI (9 documented product/UX corrections), this log demonstrates disciplined PM judgment fit for production fintech systems.",
+  "limits": [
+    "Synthetic data & simulated APIs: Dew Skincare metrics, Razorpay balances, conceptual ACDS prechecks, and Demo Lender A offers are synthetic. Payment data alone does not hold SKU inventory or generate POs.",
+    "No live lending, KYC, or payouts: Zero real credit enquiry, underwriting, or RazorpayX money movement executes in this prototype.",
+    "Prototype security boundaries: Worker Origin checks and per-isolate rate limits guard the demo, but are not production auth. Production requires OAuth, shared rate limits, audit logs, and idempotent payout keys.",
+    "LLM reliability & forecast error: Free-tier Gemini calls have an 11s timeout (mitigated by deterministic fallback). Demand surges can revert, requiring stale-data stops (>48h) and MAE recalibration.",
+    "YouTube auto-captions: cc_load_policy=0 requests CC off, though permanently preventing caption overlap requires unpublishing auto-subtitles in YouTube Studio."
+  ],
+  "verification": "# 1. Unit & guardrail tests (20 / 20 pass)\nnpm test\n# 2. Strict TS check & Vite build (0 errors)\nnpm run build   # tsc --noEmit && vite build\n# 3. Headless Chrome visual QA\n# Verified 1440x820 & 1280x720 zero-scroll fit,\n# hover spotlight z-order & pointer cursors,\n# modals, and frameless 16:9 video lightbox\n# 4. Live GitHub Pages HTTP 200 checks\n# /, /prototype/, Product Note.pdf, AI Build Log.pdf",
+  "verificationText": "Tests verify baseline/delivery math, reserve lock, manual overrides, 24h delay risk, conditional Instant Settlement, shared-capital portfolio ranking, Worker origin checks, tool validation, consent gates, and payout failure halts.",
+  "runtimeIntro": "These exact static instructions run inside the live Cloudflare Worker ( worker/index.ts ) calling Google's Gemini Interactions API with model identifier gemini-helium . They demonstrate how AI operating inside the product is strictly isolated from financial math.",
+  "runtimeFlow": "Browser (React / Vite) → POST /plan (Origin allowlist, ≤1.6 KB, rate limit) → engine.ts recalculates plan → gemini-helium constrained function-calling declaration → Worker validates tool & strips digits/₹/$ from note → Returns server-verified rupee numbers + short plain-English trade-off (fallback to deterministic rules on error/11s timeout)",
+  "runtime": [
+    {
+      "id": "R-01",
+      "title": "Natural-language what-if intent-routing prompt (live)",
+      "meta": "worker/index.ts · 180-char input cap",
+      "prompt": "You are a safe replenishment planning router for a fictional D2C skincare store. Translate the merchant's what-if question into exactly one tool call. Never place an order. Store context: [JSON.stringify(brief)] Merchant question: [JSON.stringify(cleanQuestion)]"
+    },
+    {
+      "id": "R-02",
+      "title": "Explicit explanation / no-borrow control prompt (live)",
+      "meta": "worker/index.ts · HTTP 422 on mismatch",
+      "prompt": "Select exactly one planning tool for this fictional skincare store. Call it now. Do not place an order."
+    }
+  ],
+  "runtimeTools": [
+    [
+      "REGISTERED TOOL DECLARATION",
+      "PARAMETERS",
+      "BOUNDED PURPOSE & SERVER VALIDATION"
+    ],
+    [
+      "resize_to_budget",
+      "max_spend_rupees , explanation",
+      "Merchant specifies a max invoice spend. Server computes safe integer units."
+    ],
+    [
+      "resize_to_units",
+      "units , explanation",
+      "Merchant requests a specific unit count. Guardrails reject excess or invalid qty."
+    ],
+    [
+      "use_cash_only",
+      "explanation",
+      "Merchant asks to avoid borrowing, loans, or credit fees. Recomputes no-credit order."
+    ],
+    [
+      "stress_test_delay",
+      "extra_days , explanation",
+      "Models 1 to 3 extra supplier delivery days (clamped server-side)."
+    ],
+    [
+      "compare_routes",
+      "explanation",
+      "Compares funding vs. no-new-credit alternatives using verified server math."
+    ]
+  ],
+  "runtimeGuardrail": "Guardrail: Appends server-computed context and UI-authoritative goal ( avoid borrowing or explain current plan ) across cash_order , hold_order , funded_order , and own_funds . Model-generated text is rejected if it contains digits or currency symbols ( 0-9 , ₹ , $ , < , > ).",
+  "security": "Security & Privacy Compliance: Zero API keys, credentials, private emails, local machine paths, live merchant records, or confidential campus assignment files appear in this PDF or in the public GitHub repository. Complete verbatim markdown log is maintained at github.com/SaurabhThakre/razorpay/blob/main/AI_BUILD_LOG.md .",
+  "author": "Saurabh Thakre · IIM Bangalore · Razorpay AI PM Assignment",
+  "runtimeSupplement": [
+    "The server-computed brief contains product, current/max recommended units, unit cost, shipping, invoice, eligible available funds, shortfall, cash-funded units, feasibility, stockout horizon, lead time, cutoff window, and chosen route. Merchant input is bounded to 180 characters.",
+    "Only POST /plan from the allowlisted GitHub Pages Origin is accepted; payload size (≤ 1.6 KB), timeout (11s), and per-isolate rate limits apply.",
+    "No tools exist for real money movement, lender enquiries, credit decisions, merchant identity, or PO submission.",
+    "Output numbers are never trusted from the model; code computes and formats every value and enforces explicit approval/consent gates in the UI."
+  ]
 }

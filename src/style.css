@@ -7461,6 +7461,48 @@ dialog.wideDialog:has(.pnDoc) {
 .pnMetricItem svg { width: 17px; height: 17px; color: var(--cobalt); flex-shrink: 0; margin-top: 2px; }
 .pnMetricItem strong { display: block; font-size: 12px; color: var(--ink); }
 .pnMetricItem span { font-size: 11.3px; color: var(--muted); line-height: 1.4; display: block; }
+.pnPrimaryMetric {
+  background: #f1f6ff;
+  border-color: #aac5fa;
+}
+.pnMetricTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.pnMetricItem span.pnPrimaryBadge {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  background: #2563eb;
+  color: #ffffff;
+  line-height: 1.25;
+}
+.blArchStrip {
+  margin-top: auto;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #eef4ff;
+  border: 1px solid #d5e2fc;
+  font-size: 11.2px;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+.blRiskCard {
+  background: #fffaf7;
+  border-color: #f9dfd2;
+}
+.blFootLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
 .pnKpiStripFour { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .pnKpiStripFour .pnKpi { min-width: 0; }
 .pnKpiPeach { background: #fff3eb; border-color: #fde0cc; }
@@ -7785,4 +7827,203 @@ dialog.videoLightbox[open] {
 @media (max-width: 480px) {
   .pnKpiStripFour { grid-template-columns: 1fr; }
   .pnMetricGrid { grid-template-columns: 1fr; }
+}
+
+/* Full PDF-aligned AI build record */
+.blFullDoc { font-size: 13px; line-height: 1.55; }
+.blFullDoc p { margin: 0; }
+.blFullDoc p.blMuted { color: var(--muted); }
+.blFullDoc [id] { scroll-margin-top: 12px; }
+.blActionLinks { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.blActionLinks button { cursor: pointer; font-family: inherit; }
+.blSectionNav { display: flex; flex-wrap: wrap; gap: 6px; }
+.blSectionNav button { border: 1px solid #dce6fa; border-radius: 9px; padding: 7px 11px; background: #f6f9ff; color: var(--ink); font-size: 12px; font-weight: 700; cursor: pointer; }
+.blSectionNav button:hover { border-color: var(--cobalt); color: var(--cobalt); }
+.blToolsGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.blToolDetail { border: 1px solid #e0e8f5; border-radius: 12px; padding: 13px; display: grid; gap: 7px; background: #fff; }
+.blToolDetailHead { display: flex; gap: 10px; align-items: center; }
+.blToolDetailHead strong, .blToolDetailHead span { display: block; }
+.blToolDetailHead span { color: var(--muted); font-size: 11px; }
+.blToolDetailHead .blToolLogo { flex: 0 0 27px; width: 27px; height: 27px; }
+.blToolDetail .blBoundary { color: #54627a; border-top: 1px solid #ecf0f7; padding-top: 7px; font-size: 12px; }
+.blPhases { display: grid; gap: 8px; }
+.blPromptPhase { border: 1px solid #dfe7f5; border-radius: 13px; overflow: hidden; background: #fff; }
+.blPromptPhase summary { display: flex; align-items: center; gap: 11px; padding: 12px; cursor: pointer; list-style: none; background: #f7faff; }
+.blPromptPhase summary::-webkit-details-marker { display: none; }
+.blPromptPhase[open] summary { border-bottom: 1px solid #dfe7f5; }
+.blPhaseLetter { display: inline-grid; flex: 0 0 30px; width: 30px; height: 30px; place-items: center; color: #fff; background: #225bd7; border-radius: 9px; font-weight: 800; }
+.blPhaseHeading { flex: 1; min-width: 0; }
+.blPhaseHeading strong, .blPhaseHeading span { display: block; }
+.blPhaseHeading strong { font-size: 14px; }
+.blPhaseHeading span { color: var(--muted); font-size: 11px; }
+.blPhaseChevron { flex: 0 0 17px; width: 17px; height: 17px; transition: transform .18s; }
+.blPromptPhase[open] .blPhaseChevron { transform: rotate(180deg); }
+.blPhaseEntries { display: grid; gap: 10px; padding: 12px; }
+.blPromptEntry { padding: 12px; border-radius: 12px; border: 1px solid #e5ebf6; display: grid; gap: 8px; min-width: 0; }
+.blPromptEntryMeta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--muted); }
+.blPromptEntryMeta .blStamp, .blRuntimeEntry .blStamp { font-size: 11px; }
+.blPromptEntry h4, .blRuntimeEntry h4, .blVerificationGrid h4 { font-size: 14px; margin: 0; color: var(--ink); line-height: 1.4; }
+.blPromptQuote { border-left: 3px solid #acc7ff; padding: 9px 11px; background: #f7faff; border-radius: 0 7px 7px 0; overflow-wrap: anywhere; }
+.blPromptOutcome { padding: 9px 11px; background: #edf7ec; border-radius: 7px; color: #21562c; }
+.blHumanOutcome { background: #fff5e5; color: #864708; }
+.blTableWrap { overflow-x: auto; }
+.blFullTable { width: 100%; border-collapse: collapse; font-size: 12px; line-height: 1.5; table-layout: fixed; }
+.blFullTable th, .blFullTable td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid #e4eaf3; overflow-wrap: anywhere; }
+.blFullTable thead th { background: #eef4ff; font-size: 10.5px; color: #34496e; }
+.blFullTable tbody th { font-weight: 750; color: var(--ink); }
+.blFullTable tbody tr:last-child > * { border-bottom: 0; }
+.blInsight { display: grid; gap: 5px; background: #eef4ff; border: 1px solid #dce7ff; padding: 13px; border-radius: 10px; color: #223c70; }
+.blVerificationGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.blVerificationGrid > div { min-width: 0; display: grid; gap: 8px; align-content: start; }
+.blCode { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #d6e8ff; background: #132447; border-radius: 9px; padding: 12px; font-size: 11.5px; line-height: 1.6; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+.blRuntimeEntry { border: 1px solid #dfe7f5; border-radius: 10px; padding: 12px; display: grid; gap: 9px; }
+.blRuntimePrompt { color: white; font-size: 12px; }
+.blFullDoc .pnCardHead { align-items: center; flex-wrap: wrap; }
+@media (max-width: 650px) {
+  .blToolsGrid, .blVerificationGrid { grid-template-columns: 1fr; }
+  .blFullTable { display: block; }
+  .blFullTable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .blFullTable tbody, .blFullTable tr, .blFullTable th, .blFullTable td { display: block; }
+  .blFullTable tr { border: 1px solid #e3eaf7; border-radius: 10px; margin-bottom: 8px; overflow: hidden; }
+  .blFullTable th, .blFullTable td { border-bottom: 0; padding: 7px 10px; }
+  .blFullTable tbody th { background: #eef4ff; }
+  .blFullTable td::before { display: block; content: attr(data-label); font-size: 10px; color: var(--muted); font-weight: 750; }
+  .blPromptEntry, .blPhaseEntries { padding: 9px; }
+}
+/* Deck reader — exact rendered slides from the submission PDF */
+dialog.wideDialog:has(.pitchDeckDoc) { max-width: min(1120px, 96vw); }
+.pitchDeckDoc { gap: 9px; }
+.pitchDeckHead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pitchDeckHead h3 { margin: 0; font-size: 17px; font-weight: 800; }
+.pitchDeckHead p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+.pitchStage { position: relative; width: 100%; aspect-ratio: 16/9; max-height: 65dvh; background: #0e2142; border-radius: 10px; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+.pitchStage img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pitchFallback { display: grid; gap: 7px; text-align: center; color: #fff; justify-items: center; }
+.pitchFallback a { text-decoration: underline; }
+.pitchControls { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pitchNavBtn { display: inline-flex; align-items: center; gap: 4px; background: #edf4ff; border: 1px solid #d5e3ff; padding: 7px 10px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--ink); }
+.pitchNavBtn svg { width: 15px; height: 15px; }
+.pitchNavBtn:disabled { opacity: .45; cursor: default; }
+.pitchPager { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.pitchPager button { width: 26px; height: 26px; border: 1px solid #e0e8f5; color: #415779; border-radius: 6px; font-size: 11px; background: #fff; cursor: pointer; }
+.pitchPager button.active { color: white; font-weight: 700; background: #2563eb; border-color: #2563eb; }
+.pitchCounter { margin: 0; text-align: center; color: var(--muted); font-size: 11px; }
+@media (max-width: 580px) {
+  dialog:has(.pitchDeckDoc) .pad { padding: 14px; }
+  .pitchNavBtn span { display: none; }
+  .pitchPager button { width: 23px; height: 23px; }
+}
+
+/* Keep the long log's close control available throughout document scrolling. */
+dialog.wideDialog:has(.blFullDoc) .modalHeader {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  padding: 10px 0;
+  margin-bottom: 7px;
+  background: #fff;
+}
+.blFullDoc .blSectionNav {
+  position: sticky;
+  top: 52px;
+  z-index: 7;
+  padding: 7px 0;
+  background: #fff;
+  border-bottom: 1px solid #e7edf6;
+}
+.blFullDoc [id] { scroll-margin-top: 110px; }
+@media (max-width: 640px) {
+  .blFullDoc .blSectionNav { top: 52px; }
+  .blFullDoc [id] { scroll-margin-top: 155px; }
+}
+
+/* Pitch deck presenter: native fullscreen + viewport fallback in embedded browsers. */
+.pitchPresentBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  justify-content: center;
+  padding: 8px 13px;
+  border: 1px solid #1f59d6;
+  border-radius: 9px;
+  background: #2563eb;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.pitchPresentBtn:hover { background: #174dca; }
+.pitchPresentBtn svg { width: 15px; height: 15px; }
+dialog.wideDialog:has(.pitchDeckDoc.isPresenting) {
+  max-width: none;
+  width: 100vw;
+  max-height: none;
+  height: 100dvh;
+  margin: 0;
+  border-radius: 0;
+  padding: 0;
+  animation: none;
+  background: #070b14;
+  overflow: hidden;
+}
+dialog:has(.pitchDeckDoc.isPresenting) .pad { padding: 0; height: 100%; }
+dialog:has(.pitchDeckDoc.isPresenting) .modalHeader { display: none; }
+.pitchDeckDoc.isPresenting,
+.pitchDeckDoc:fullscreen {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0;
+  background: #070b14;
+  color: #f0f4fa;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.pitchDeckDoc.isPresenting .pitchStage {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  border-radius: 0;
+  background: #070b14;
+  outline: none;
+}
+.pitchDeckDoc.isPresenting .pitchStage img { object-fit: contain; }
+.pitchPresenterBar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 50px;
+  padding: 6px 70px;
+  border-top: 1px solid #263045;
+  background: #101725;
+}
+.pitchPresenterBar .pitchNavBtn, .pitchExitBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #3c4960;
+  border-radius: 7px;
+  background: #1b2536;
+  color: #f4f6fb;
+  padding: 7px 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.pitchPresenterBar .pitchNavBtn:not(:disabled):hover, .pitchExitBtn:hover { background: #293a52; }
+.pitchPresenterBar .pitchNavBtn:disabled { opacity: .4; }
+.pitchPresenterPosition { font-size: 12px; color: #b6c1d3; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pitchExitBtn { position: absolute; right: 10px; }
+.pitchExitBtn svg { width: 15px; height: 15px; }
+@media (max-width: 520px) {
+  .pitchPresenterBar { justify-content: flex-start; gap: 8px; padding: 6px 52px 6px 8px; }
+  .pitchPresenterBar .pitchNavBtn span, .pitchExitBtn span { display: none; }
+  .pitchExitBtn { right: 8px; }
 }

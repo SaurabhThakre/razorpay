@@ -18,7 +18,7 @@ Build worker/deploy.js with node_modules/.bin/esbuild worker/index.ts --bundle -
 - https://razorpay.com/blog/razorpay-agent-studio-principles-guardrails-and-merchant-control/
 - https://ai.google.dev/gemini-api/docs/function-calling
 
-All examples are illustrative. No payment, loan, supplier or live merchant API is connected. The 90-second video and slides are pending separate production.
+All examples are illustrative. No payment, loan, supplier or live merchant API is connected. The submission gallery includes the 90-second demo, final 13-slide pitch deck (with presentation mode and PDF download), interactive prototype, product note, and AI build log. See [AI_BUILD_LOG.md](AI_BUILD_LOG.md) for the comprehensive, consolidated build prompts, human decisions, and verification detail.
 
 ## Project deployment
 Push changes to the main branch to run the Pages workflow in .github/workflows/pages.yml. It installs the locked dependencies, tests the decision logic, builds both entrypoints, and publishes only dist/. The gallery is https://saurabhthakre.github.io/razorpay/ and the merchant app is https://saurabhthakre.github.io/razorpay/prototype/. The existing Cloudflare Worker remains independently deployed; no API key belongs in Git or GitHub Pages.

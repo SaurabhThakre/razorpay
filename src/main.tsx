@@ -75,6 +75,7 @@ import {
 import { SubmissionGallery } from "./SubmissionGallery";
 import { ProductNoteContent } from "./ProductNoteModal";
 import { BuildLogContent } from "./BuildLogModal";
+import { PitchDeckContent } from "./PitchDeckModal";
 
 const portal = !location.pathname.split("/").includes("prototype");
 const base = portal ? "./" : "../";
@@ -464,6 +465,7 @@ function Portal() {
       <SubmissionGallery
         brand={<Brand />}
         onOpenDemo={() => show("90-second demo")}
+        onOpenDeck={() => show("Pitch deck")}
         onOpenNote={() => show("Product note")}
         onOpenLog={() => show("AI build log")}
       />
@@ -477,11 +479,13 @@ function Portal() {
       {doc && doc !== "90-second demo" && (
         <Modal
           title={doc}
-          wide={doc === "Product note" || doc === "AI build log"}
+          wide={doc === "Product note" || doc === "AI build log" || doc === "Pitch deck"}
           close={() => show("")}
         >
           {doc === "Product note" ? (
             <ProductNoteContent />
+          ) : doc === "Pitch deck" ? (
+            <PitchDeckContent />
           ) : (
             <BuildLogContent />
           )}

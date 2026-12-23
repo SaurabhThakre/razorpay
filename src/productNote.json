@@ -5,7 +5,7 @@
   "problem": {
     "title": "The merchant problem",
     "paragraphs": [
-      "Priya (founder, D2C brand Dew Skincare) tracks sales, stock, supplier lead times, and T+1 settlements in separate tools. During a sudden 60% sunscreen surge, manual supplier orders and slow bank loan paperwork cause stockouts, while ad-hoc borrowing risks her ₹10,000 safety reserve."
+      "Priya (founder, D2C brand Dew Skincare) currently stitches together spreadsheets, WhatsApp supplier pings, and manual PDF loan forms across disconnected tools. During a sudden 60% sunscreen surge, slow reorders and credit paperwork cause stockouts, while ad-hoc borrowing risks her ₹10,000 safety reserve."
     ]
   },
   "exampleLabel": "Illustrative merchant scenario",
@@ -116,12 +116,13 @@
   "metricsTitle": "How success is measured & pilot plan",
   "metrics": [
     {
-      "title": "Incremental sales & availability",
-      "description": "+₹79,100 modeled sales (+226 units) and 0 stockout days"
+      "title": "Incremental net cash contribution",
+      "description": "+₹19,416 modeled net cash impact (32 units left) and forecast MAE",
+      "primary": true
     },
     {
-      "title": "Net cash contribution",
-      "description": "+₹19,416 net cash impact (32 units left) and forecast MAE"
+      "title": "Incremental sales & availability",
+      "description": "+₹79,100 modeled sales (+226 units) and 0 stockout days"
     },
     {
       "title": "Razorpay ecosystem adoption",
