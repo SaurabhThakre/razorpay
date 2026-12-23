@@ -1,0 +1,123 @@
+{
+  "track": "Track 1 · Recover and Grow with AI",
+  "title": "Growth Capital Optimizer Agent",
+  "subtitle": "A chronological record of the AI tools used across this 48-hour solo sprint, what each tool accelerated, and where I stepped in with human product judgment to steer or override AI outputs.",
+  "tools": [
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "role": "Initial scaffold, themes & critique"
+    },
+    {
+      "id": "antigravity",
+      "name": "Google Antigravity",
+      "role": "Agentic IDE, engine & tests"
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini API",
+      "role": "Live what-if Q&A & copy"
+    },
+    {
+      "id": "banana",
+      "name": "Nano Banana",
+      "role": "Product art & UI concepts"
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare Workers",
+      "role": "Secure Gemini proxy & origin lock"
+    },
+    {
+      "id": "chrome",
+      "name": "Chrome QA & Print",
+      "role": "DOM audits, screenshots & A4 PDFs"
+    },
+    {
+      "id": "github",
+      "name": "GitHub Repo & Pages",
+      "role": "Source repository, CI/CD & live hosting"
+    }
+  ],
+  "logTitle": "Chronological build log (Dec 21 to Dec 23, 2026)",
+  "entries": [
+    {
+      "stamp": "LOG 01 · DEC 21 · 18:30",
+      "title": "Problem scoping, design themes & initial website scaffold",
+      "tools": ["chatgpt", "antigravity"],
+      "aiText": "Used ChatGPT to generate the initial website scaffold and compare visual design themes, while Antigravity mapped public Razorpay Magic Checkout, Settlements, Capital, RazorpayX, and Agent Studio docs.",
+      "humanKind": "decision",
+      "humanLabel": "PM decision:",
+      "humanText": "Narrowed scope to one high-stakes D2C moment (Dew Skincare 60% sunscreen surge before a 14h supplier cutoff) instead of a broad analytics dashboard or generic chatbot."
+    },
+    {
+      "stamp": "LOG 02 · DEC 22 · 11:00",
+      "title": "Deterministic financial engine & live Gemini Worker",
+      "tools": ["antigravity", "gemini", "cloudflare"],
+      "aiText": "Built engine.ts for demand forecasting and funding routes, deployed a Cloudflare Worker proxy for natural-language what-if Q&A, and wrote 20 automated Node unit tests.",
+      "humanKind": "override",
+      "humanLabel": "PM override:",
+      "humanText": "Questioned why Capital funding needed AI. Drew a strict rule boundary so AI only forecasts and explains while deterministic code locks the ₹10k reserve, cutoffs, and credit math."
+    },
+    {
+      "stamp": "LOG 03 · DEC 22 · 19:30",
+      "title": "UX critique, Razorpay ecosystem labels & brand visuals",
+      "tools": ["chatgpt", "antigravity", "banana"],
+      "aiText": "Used ChatGPT for UX feedback on layout clarity, Nano Banana for Dew Skincare product art and brand mark, and Antigravity to wire RazorpayX, Capital, and conceptual ACDS precheck flows.",
+      "humanKind": "override",
+      "humanLabel": "PM override:",
+      "humanText": "Caught AI double-counting ₹7k T+1 settlement alongside Instant Settlement. Made Instant Settlement strictly conditional on T+2 funds, added remaining credit limits, and removed technical jargon."
+    },
+    {
+      "stamp": "LOG 04 · DEC 23 · 09:45",
+      "title": "Growth-first reframing & shared-capital portfolio",
+      "tools": ["antigravity", "chrome"],
+      "aiText": "Implemented planPortfolio() for shared-capital SKU ranking, merged duplicate catalog and funding cards, and trimmed 7 test scenarios down to 5 core evaluator cases.",
+      "humanKind": "decision",
+      "humanLabel": "PM decision:",
+      "humanText": "Pivoted from a stockout alert to a Growth Capital Optimizer Agent ranking #1 Daily Sunscreen vs. #2 Gentle Cleanser on one cash pool, adding a 24h delay risk metric (₹5,600)."
+    },
+    {
+      "stamp": "LOG 05 · DEC 23 · 12:15",
+      "title": "Expressive agent companion & museum submission gallery",
+      "tools": ["chatgpt", "antigravity", "banana"],
+      "aiText": "Explored museum theme concepts with ChatGPT and Nano Banana, then built the cursor-tracking SVG agent companion and 5-exhibit submission gallery with live WebP previews in Antigravity.",
+      "humanKind": "override",
+      "humanLabel": "PM override:",
+      "humanText": "Replaced fatiguing marquee scrolls with a calm 5.5s card deck, replaced hopping AI sprite sheets with a 4-frame articulated SVG walker, and locked the gallery to one zero-scroll viewport."
+    },
+    {
+      "stamp": "LOG 06 · DEC 23 · 14:25",
+      "title": "Calibri executive PDFs, regression checks & GitHub release",
+      "tools": ["antigravity", "chrome", "github"],
+      "aiText": "Compiled Calibri 1-page PDFs via headless Chrome, synced in-gallery modals and WebP previews, validated 20/20 unit tests, and wired automated GitHub Pages hosting from the GitHub repository.",
+      "humanKind": "decision",
+      "humanLabel": "PM decision:",
+      "humanText": "Tightened text-heavy AI drafts into scannable 1-page briefs, clarified agentic PO drafting and consented loan form pre-filling, and enforced explicit public and synthetic data disclosures."
+    }
+  ],
+  "proof": [
+    {
+      "value": "48-hour sprint",
+      "label": "Solo ship from brief to live React + Worker app",
+      "tone": "blue"
+    },
+    {
+      "value": "20 / 20 tests",
+      "label": "Automated rules, consent & portfolio checks",
+      "tone": "lime"
+    },
+    {
+      "value": "5 live scenarios",
+      "label": "Advance, cash, loan, low-margin & stale stop",
+      "tone": "blue"
+    },
+    {
+      "value": "100% public",
+      "label": "Public Razorpay docs & disclosed synthetic data",
+      "tone": "lime"
+    }
+  ],
+  "scope": "External tools & services disclosure: Built using ChatGPT (initial scaffold, design theme exploration, and UX critique), Google Antigravity (agentic engineering and tests), live Gemini API via Cloudflare Workers (natural-language explanations only), Nano Banana (visual concepts), Google Chrome headless QA/print, React/Vite/TypeScript, and GitHub (source repository and GitHub Pages hosting). All Dew Skincare figures, Razorpay balances, and partner lender responses are synthetic and simulated with zero live merchant account access.",
+  "author": "Saurabh Thakre · IIM Bangalore"
+}

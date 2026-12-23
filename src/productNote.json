@@ -1,0 +1,155 @@
+{
+  "track": "Track 1 · Recover and Grow with AI",
+  "title": "Growth Capital Optimizer Agent",
+  "subtitle": "An AI agent inside Razorpay that spots demand spikes, drafts supplier POs, pre-fills consented credit applications, and prepares RazorpayX payouts so the merchant only reviews and approves.",
+  "problem": {
+    "title": "The merchant problem",
+    "paragraphs": [
+      "Priya (founder, D2C brand Dew Skincare) tracks sales, stock, supplier lead times, and T+1 settlements in separate tools. During a sudden 60% sunscreen surge, manual supplier orders and slow bank loan paperwork cause stockouts, while ad-hoc borrowing risks her ₹10,000 safety reserve."
+    ]
+  },
+  "exampleLabel": "Illustrative merchant scenario",
+  "kpis": [
+    {
+      "value": "+60% surge",
+      "label": "25 → 40 units/day",
+      "tone": "blue"
+    },
+    {
+      "value": "14h cutoff",
+      "label": "₹5,600 risk if 24h late",
+      "tone": "peach"
+    },
+    {
+      "value": "₹90,300",
+      "label": "7-day potential sales",
+      "tone": "lime"
+    },
+    {
+      "value": "₹10,000",
+      "label": "Reserve locked",
+      "tone": "lav"
+    }
+  ],
+  "solution": {
+    "title": "The solution: agentic orchestration across Razorpay",
+    "paragraphs": [
+      "Combines Magic Checkout velocity, RazorpayX cash (₹20k), Settlements (₹7k in 6h), Razorpay Capital (₹50k limit), and Connected Store inventory to rank SKUs under shared capital, cover the ₹25.1k funding gap, and prepare one approval-ready packet."
+    ]
+  },
+  "flowTitle": "How the 5-step agentic loop works",
+  "flow": [
+    {
+      "title": "Detect",
+      "description": "Spots the surge and ₹5,600/day delay risk 1.3d faster than static rules."
+    },
+    {
+      "title": "Draft PO",
+      "description": "Ranks SKUs on shared cash and auto-fills the 258-unit supplier PO."
+    },
+    {
+      "title": "Pre-fill funding",
+      "description": "Matches liquidity and pre-fills a consented advance or loan form."
+    },
+    {
+      "title": "Approve",
+      "description": "Priya reviews numbers, edits qty, consents, or pauses in 1 click."
+    },
+    {
+      "title": "Act & learn",
+      "description": "Executes PO and RazorpayX payout, then recalibrates (-9%)."
+    }
+  ],
+  "options": [
+    {
+      "label": "Full order (258u):",
+      "value": "₹52.1k · +₹29.7k est. net"
+    },
+    {
+      "label": "No new credit (132u):",
+      "value": "₹26.9k · +₹15.3k · ₹0 debt"
+    },
+    {
+      "label": "Pause:",
+      "value": "₹0 spend"
+    }
+  ],
+  "optionDelta": "+₹14.3k vs no credit",
+  "ai": {
+    "title": "Why an AI agent (vs. fixed rules)",
+    "blocks": [
+      {
+        "heading": "AI / ML forecasting, Gemini explanation & learning",
+        "text": "Detects velocity shifts 1.3d earlier than a 50-unit rule, explains trade-offs in plain English, and updates next 7d targets from actual sales (281 → 256).",
+        "tone": "ai"
+      },
+      {
+        "heading": "Zero-paperwork agentic execution",
+        "text": "Assembles authorized payment and settlement history (conceptual ACDS precheck), drafts supplier POs, and pre-fills bank or Razorpay Capital loan forms for Priya to review.",
+        "tone": "ai"
+      },
+      {
+        "heading": "Deterministic financial guardrails (Never AI)",
+        "text": "Hard-coded rules lock the ₹10k safety reserve, enforce supplier cutoffs and unit margins, and prevent the LLM from ever moving money or committing credit.",
+        "tone": "rule"
+      }
+    ]
+  },
+  "decisions": {
+    "title": "Key product decisions & trust",
+    "bullets": [
+      {
+        "lead": "Shared-capital priority:",
+        "text": "Ranks #1 Daily Sunscreen ahead of #2 Gentle Cleanser using one shared pool (₹20k cash + ₹7k settlement) so funds are never double-counted."
+      },
+      {
+        "lead": "Hard safety stops:",
+        "text": "Automatically blocks below-cost promo orders (₹217), 48h stale stock counts, and late funding that would miss the supplier cutoff."
+      },
+      {
+        "lead": "Consented lending & safe retries:",
+        "text": "Requires explicit consent before Demo Lender A enquiry, separate offer acceptance, and halts cleanly on failed or pending RazorpayX payouts."
+      }
+    ]
+  },
+  "exclusions": "Deliberately left out: Autonomous borrowing or payouts, live lender KYC underwriting, multi-warehouse ERP sync, and generic open-ended chat UI.",
+  "metricsTitle": "How success is measured & pilot plan",
+  "metrics": [
+    {
+      "title": "Incremental sales & availability",
+      "description": "+₹79,100 modeled sales (+226 units) and 0 stockout days"
+    },
+    {
+      "title": "Net cash contribution",
+      "description": "+₹19,416 net cash impact (32 units left) and forecast MAE"
+    },
+    {
+      "title": "Razorpay ecosystem adoption",
+      "description": "Capital / Instant Settlement attach & RazorpayX payout volume"
+    },
+    {
+      "title": "Trust & safety guardrails",
+      "description": "0% reserve breaches, consent opt-out rate, 0 silent actions"
+    }
+  ],
+  "rollout": [
+    {
+      "phase": "Phase 1: Shadow pilot (Days 1 to 30)",
+      "text": "Run with 20 to 30 consenting Shopify + Magic Checkout D2C brands to validate forecast MAE, stock sync freshness, and merchant approval intent with zero live payouts.",
+      "tone": "p1"
+    },
+    {
+      "phase": "Phase 2: Consented execution (Days 31 to 60)",
+      "text": "Enable 1-click supplier PO drafts, Razorpay Capital and Instant Settlement pre-fills, and RazorpayX vendor payouts under strict reserve and cutoff guardrails.",
+      "tone": "p2"
+    },
+    {
+      "phase": "Phase 3: Razorpay growth OS (Days 61+)",
+      "text": "Scale to multi-SKU shared-capital ranking and partner bank prechecks via conceptual ACDS, deepening Capital attach and RazorpayX retention across D2C merchants.",
+      "tone": "p3"
+    }
+  ],
+  "scope": "Prototype uses synthetic Dew Skincare data and simulated Razorpay / Connected Store integrations. Payment data alone does not hold SKU inventory or generate POs. ACDS-style prechecks and automated loan-form preparation are proposed capabilities with no live application or payout.",
+  "author": "Saurabh Thakre · IIM Bangalore",
+  "prototypeUrl": "https://saurabhthakre.github.io/razorpay/prototype/"
+}

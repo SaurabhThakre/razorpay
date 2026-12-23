@@ -72,6 +72,9 @@ import {
   type LenderSimulationMode,
   type ExecutionFailureMode,
 } from "./engine";
+import { SubmissionGallery } from "./SubmissionGallery";
+import { ProductNoteContent } from "./ProductNoteModal";
+import { BuildLogContent } from "./BuildLogModal";
 
 const portal = !location.pathname.split("/").includes("prototype");
 const base = portal ? "./" : "../";
@@ -402,145 +405,89 @@ function Modal({
   );
 }
 
+function VideoModal({
+  title,
+  src,
+  close,
+}: {
+  title: string;
+  src: string;
+  close: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const el = ref.current!;
+    if (!el.open) el.showModal();
+    return () => {
+      if (el.open) el.close();
+    };
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className="videoLightbox"
+      onCancel={close}
+      aria-label={title}
+      onClick={(e) => {
+        if (e.target === ref.current) close();
+      }}
+    >
+      <div className="videoLightboxInner">
+        <button
+          type="button"
+          className="videoLightboxClose"
+          aria-label="Close"
+          onClick={close}
+        >
+          <X />
+        </button>
+        <div className="videoModalFrame">
+          <iframe
+            src={src}
+            title={title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+          />
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
 /* ============================================================================
    SUBMISSION GALLERY (/razorpay/) — Preserved 5-item portfolio portal
    ============================================================================ */
 function Portal() {
   const [doc, show] = useState("");
   return (
-    <div className="pageBg">
-      <div className="top">
-        <header className="wrap topBar">
-          <Brand />
-          <a
-            className="portfolioLinkPill"
-            href="https://saurabhthakre.github.io/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span>Saurabh Thakre · Portfolio</span>
-            <ArrowUpRight />
-          </a>
-        </header>
-      </div>
-      <main className="wrap gallery">
-        <section className="hero portalHero">
-          <div className="portalHeroCopy">
-            <span className="eyebrow">
-              <Sparkles />
-              Track 1 · Recover and Grow with AI
-            </span>
-            <h1>
-              Growth Capital
-              <br />
-              Optimizer Agent
-            </h1>
-            <p>
-              Turn sudden D2C demand spikes into prioritized, reserve-safe
-              replenishment and liquidity decisions in under 60 seconds.
-            </p>
-            <a className="primary" href="./prototype/">
-              Open merchant prototype <ArrowRight />
-            </a>
-          </div>
-          <Art />
-        </section>
-        <h2 className="galleryHeading">Submission artifacts</h2>
-        <div className="galleryGrid">
-          {[
-            "Interactive prototype",
-            "90-second demo",
-            "Pitch deck",
-            "Product note",
-            "AI build log",
-          ].map((n, i) => {
-            const Icon = [
-              Boxes,
-              Video,
-              Presentation,
-              FileText,
-              NotebookPen,
-            ][i];
-            const inner = (
-              <>
-                <i className={"tint c" + i}>
-                  <Icon />
-                </i>
-                <div>
-                  <h3>{n}</h3>
-                  <small>
-                    {
-                      [
-                        "Try Dew Skincare’s Growth Capital Optimizer Agent",
-                        "Video walkthrough in preparation",
-                        "Presentation deck in preparation",
-                        "Read the Track 1 product note draft",
-                        "Review AI tools, tests & decisions",
-                      ][i]
-                    }
-                  </small>
-                </div>
-                {i !== 1 && i !== 2 && <ArrowUpRight />}
-              </>
-            );
-            return i === 0 ? (
-              <a className="tile" key={n} href="./prototype/">
-                {inner}
-              </a>
-            ) : (
-              <button
-                className="tile"
-                disabled={i < 3}
-                key={n}
-                onClick={() => show(n)}
-              >
-                {inner}
-              </button>
-            );
-          })}
-        </div>
-        {doc && (
-          <Modal title={doc} close={() => show("")}>
-            {doc === "Product note" ? (
-              <div className="proseModal">
-                <span className="limeBadge">Track 1 · Recover and Grow with AI</span>
-                <h3>Keep bestsellers available without cash strain</h3>
-                <p>
-                  A D2C skincare founder sees orders jump +60% after a campaign.
-                  Stock is running low, the supplier needs two days, and part of
-                  her cash is awaiting T+1 settlement.
-                </p>
-                <h3>One proactive decision to review</h3>
-                <p>
-                  Growth Capital Optimizer Agent projects daily depletion against
-                  inbound POs, sizes a 7-day order, protects a ₹10,000 cash
-                  reserve, and compares own funds, cash advance, loan, and
-                  debt-free partial ordering.
-                </p>
-                <h3>Why AI + rules beat a static threshold</h3>
-                <p>
-                  A static 50-unit alert triggers 1.3 days too late for a 2-day
-                  supplier. Dynamic forecasting catches the surge early; Gemini
-                  selects bounded explanation/resizing tools; server rules
-                  enforce margin, cutoff, and reserve guardrails.
-                </p>
-              </div>
-            ) : (
-              <div className="proseModal">
-                <h3>Problem framing & build log</h3>
-                <p>
-                  Saurabh scoped D2C replenishment tied to settlement timing and
-                  optional working capital. AI coding and image tools
-                  accelerated the TypeScript forecast engine, AI-native UI,
-                  Cloudflare Worker guardrails, and Dew Skincare visuals. All 7
-                  edge-case scenarios are verified by automated tests.
-                </p>
-              </div>
-            )}
-          </Modal>
-        )}
-      </main>
-    </div>
+    <>
+      <SubmissionGallery
+        brand={<Brand />}
+        onOpenDemo={() => show("90-second demo")}
+        onOpenNote={() => show("Product note")}
+        onOpenLog={() => show("AI build log")}
+      />
+      {doc === "90-second demo" && (
+        <VideoModal
+          title="Growth Capital Optimizer Agent — 90-second demo"
+          src="https://www.youtube.com/embed/Fxy4uxMmd0o?autoplay=1&rel=0&modestbranding=1&cc_load_policy=0&iv_load_policy=3"
+          close={() => show("")}
+        />
+      )}
+      {doc && doc !== "90-second demo" && (
+        <Modal
+          title={doc}
+          wide={doc === "Product note" || doc === "AI build log"}
+          close={() => show("")}
+        >
+          {doc === "Product note" ? (
+            <ProductNoteContent />
+          ) : (
+            <BuildLogContent />
+          )}
+        </Modal>
+      )}
+    </>
   );
 }
 
