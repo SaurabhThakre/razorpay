@@ -5556,3 +5556,41 @@ footer svg.lucide {
     transition: none !important;
   }
 }
+
+/* Portfolio Back-Link Pill (Gallery Header) & Prototype Footer Link */
+.portfolioLinkPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid #dce6fa;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.portfolioLinkPill:hover {
+  border-color: var(--cobalt);
+  color: var(--cobalt);
+  transform: translateY(-1px);
+}
+
+.portfolioLinkPill svg {
+  width: 14px;
+  height: 14px;
+}
+
+.footerLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.footerSep {
+  color: #cbd5e1;
+}

@@ -412,9 +412,15 @@ function Portal() {
       <div className="top">
         <header className="wrap topBar">
           <Brand />
-          <span className="label">
-            Saurabh Thakre <b>·</b> IIM Bangalore
-          </span>
+          <a
+            className="portfolioLinkPill"
+            href="https://saurabhthakre.github.io/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>Saurabh Thakre · Portfolio</span>
+            <ArrowUpRight />
+          </a>
         </header>
       </div>
       <main className="wrap gallery">
@@ -425,13 +431,13 @@ function Portal() {
               Track 1 · Recover and Grow with AI
             </span>
             <h1>
-              Replenishment
+              Growth Capital
               <br />
               Optimizer Agent
             </h1>
             <p>
-              Catch bestseller stockouts early and approve a right-sized,
-              reserve-safe restock order in under 60 seconds.
+              Turn sudden D2C demand spikes into prioritized, reserve-safe
+              replenishment and liquidity decisions in under 60 seconds.
             </p>
             <a className="primary" href="./prototype/">
               Open merchant prototype <ArrowRight />
@@ -4740,10 +4746,21 @@ function App() {
         </div>
 
         <footer>
-          <a href="../">
-            <ArrowLeft />
-            Submission gallery
-          </a>
+          <div className="footerLeft">
+            <a href="../">
+              <ArrowLeft />
+              Submission gallery
+            </a>
+            <span className="footerSep" aria-hidden>·</span>
+            <a
+              href="https://saurabhthakre.github.io/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Built by Saurabh Thakre
+              <ArrowUpRight />
+            </a>
+          </div>
           <div className="footerRight">
             <button onClick={startTour}>
               <HelpCircle />
