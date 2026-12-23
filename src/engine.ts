@@ -368,3 +368,214 @@ export function outcome(x: Plan) {
     net: extra * (x.price - 30) - x.total - (x.chosen?.fee || 0),
   };
 }
+
+export type PortfolioStatus =
+  | "Top priority"
+  | "Evaluate next"
+  | "Covered"
+  | "Blocked"
+  | "Data stale"
+  | "Paused"
+  | "Ordered";
+
+export type CandidateEvaluation = {
+  id: number;
+  q: number;
+  invoice: number;
+  potentialSales: number;
+  contribution: number;
+  fee: number;
+  gap: number;
+  debt: number;
+  route: string;
+  deadline: number;
+  valid: boolean;
+  cashUsed: number;
+  settlementUsed: number;
+  laterSettlementUsed: number;
+  creditUsed: number;
+};
+
+export function evaluateCandidate(
+  id: number,
+  s: number,
+  l: Ledger,
+  q: number,
+  route?: string,
+): CandidateEvaluation {
+  const x = plan(id, s, l, q, route);
+  const cashUsed = q > 0 ? Math.min(x.total, x.cash) : 0;
+  const settlementUsed =
+    q > 0 ? Math.min(Math.max(0, x.total - cashUsed), x.settlement) : 0;
+  const laterSettlementUsed =
+    q > 0 && x.chosen?.name === "Instant settlement"
+      ? Math.min(x.gap, x.laterSettlement)
+      : 0;
+  const isCredit =
+    q > 0 &&
+    (x.chosen?.name === "Cash advance" || x.chosen?.name === "Business loan");
+  const creditUsed = isCredit ? x.gap : 0;
+  return {
+    id,
+    q: x.q,
+    invoice: q > 0 ? x.total : 0,
+    potentialSales: q > 0 ? x.revenue : 0,
+    contribution: q > 0 && x.valid ? x.gain : 0,
+    fee: q > 0 && x.chosen ? x.chosen.fee : 0,
+    gap: q > 0 ? x.gap : 0,
+    debt: creditUsed,
+    route: q > 0 && x.chosen ? x.chosen.name : "None",
+    deadline: x.deadline,
+    valid: q === 0 ? true : x.valid,
+    cashUsed,
+    settlementUsed,
+    laterSettlementUsed,
+    creditUsed,
+  };
+}
+
+export type PortfolioItem = {
+  id: number;
+  plan: Plan;
+  status: PortfolioStatus;
+  rank: number;
+  bestCandidate: CandidateEvaluation;
+  reason: string;
+};
+
+export function planPortfolio(s: number, l: Ledger) {
+  const plans = products.map((p) => plan(p.id, s, l));
+
+  // Score each SKU's best feasible candidate on the current shared ledger
+  const scored = plans.map((x) => {
+    const qtySet = new Set<number>([0]);
+    if (x.risk && x.need > 0) {
+      qtySet.add(x.need);
+      if (x.partial > 0 && x.partial < x.need) qtySet.add(x.partial);
+      const mid = Math.round(x.need * 0.7);
+      if (mid > 0 && mid < x.need) qtySet.add(mid);
+    }
+    const candidates = Array.from(qtySet)
+      .map((q) => evaluateCandidate(x.p.id, s, l, q))
+      .filter((c) => c.valid);
+    // Pick highest net contribution, tie-broken by lower debt then smaller invoice
+    candidates.sort(
+      (a, b) =>
+        b.contribution - a.contribution ||
+        a.debt - b.debt ||
+        a.invoice - b.invoice,
+    );
+    const best = candidates[0] || evaluateCandidate(x.p.id, s, l, 0);
+    return { x, best };
+  });
+
+  // Actionable SKUs: feasible positive-contribution plans ranked by contribution,
+  // tie-broken by earlier cutoff, lower debt, then higher forecast confidence (lower MAE)
+  const actionable = scored
+    .filter(({ x, best }) => x.risk && best.q > 0 && best.contribution > 0)
+    .sort(
+      (a, b) =>
+        b.best.contribution - a.best.contribution ||
+        a.x.deadline - b.x.deadline ||
+        a.best.debt - b.best.debt ||
+        a.x.error - b.x.error,
+    );
+
+  const topId = actionable.length > 0 ? actionable[0].x.p.id : null;
+
+  // Compute remaining shared ledger capacity if topId is approved (no double counting)
+  let remainingLedger: Ledger = { ...l };
+  if (actionable.length > 0) {
+    const top = actionable[0].best;
+    remainingLedger = {
+      ...l,
+      cash: l.cash - top.cashUsed,
+      settlement: l.settlement - top.settlementUsed,
+      laterSettlement: Math.max(
+        0,
+        (l.laterSettlement || 0) - top.laterSettlementUsed,
+      ),
+      advanceUsed:
+        (l.advanceUsed || 0) + (top.route === "Cash advance" ? top.creditUsed : 0),
+      loanUsed:
+        (l.loanUsed || 0) + (top.route === "Business loan" ? top.creditUsed : 0),
+      pending: [...l.pending, top.id],
+    };
+  }
+
+  // Bounded shared-capital allocation check (verifies combined feasible allocation never exceeds shared budget)
+  const topAlloc = actionable[0]?.best || null;
+  let nextAfterTop: CandidateEvaluation | null = null;
+  if (actionable.length > 1) {
+    const secondId = actionable[1].x.p.id;
+    const remPlan = plan(secondId, s, remainingLedger);
+    const remQty = remPlan.suggested;
+    if (remPlan.risk && remQty > 0) {
+      const cand = evaluateCandidate(secondId, s, remainingLedger, remQty);
+      if (cand.valid && cand.contribution > 0) nextAfterTop = cand;
+    }
+  }
+
+  const items: PortfolioItem[] = [];
+  let rank = 1;
+  for (const { x, best } of actionable) {
+    const isTop = x.p.id === topId;
+    items.push({
+      id: x.p.id,
+      plan: x,
+      status: isTop ? "Top priority" : "Evaluate next",
+      rank: rank++,
+      bestCandidate: best,
+      reason: isTop
+        ? "Highest net contribution (" +
+          money(best.contribution) +
+          ") with " +
+          (x.deadline <= 0 ? "immediate" : x.deadline + "h") +
+          " cutoff"
+        : "Re-evaluated on remaining shared liquidity after top priority",
+    });
+  }
+
+  for (const { x, best } of scored) {
+    if (actionable.some((a) => a.x.p.id === x.p.id)) continue;
+    const status: PortfolioStatus = x.stale
+      ? "Data stale"
+      : x.hold
+        ? "Paused"
+        : x.ordered
+          ? "Ordered"
+          : x.risk && !x.suggested
+            ? "Blocked"
+            : "Covered";
+    const reason =
+      status === "Data stale"
+        ? "48h old stock count; verify before allocating funds"
+        : status === "Blocked"
+          ? "Negative unit economics at current price"
+          : status === "Ordered"
+            ? "Replenishment PO already active"
+            : status === "Paused"
+              ? "Paused by merchant"
+              : x.p.incoming > 0
+                ? "+" + x.p.incoming + " units arriving in " + x.p.due + "d; no funds needed"
+                : x.stockout.toFixed(1) + "d cover; no funds needed";
+    items.push({
+      id: x.p.id,
+      plan: x,
+      status,
+      rank: rank++,
+      bestCandidate: best,
+      reason,
+    });
+  }
+
+  return {
+    items,
+    topId,
+    topAllocation: topAlloc,
+    nextAfterTop,
+    remainingLedger,
+    sharedAvailableByCutoff:
+      Math.max(0, l.cash - reserve) + (actionable[0]?.x.settlement || 0),
+  };
+}

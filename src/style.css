@@ -5086,3 +5086,473 @@ footer svg.lucide {
 /* Keep the idle mascot visible behind the walkthrough without interactivity. */
 .agentPetButton:disabled { opacity: 1; cursor: default; }
 .agentPetButton:disabled:hover { transform: none; filter: none; }
+
+/* ============================================================================
+   SHARED-CAPITAL GROWTH OPPORTUNITIES PRIORITY LIST & 3-OPTION COMPARISON
+   ============================================================================ */
+.prioritySection {
+  margin-top: 22px;
+  background: #ffffff;
+  border: 1.5px solid #e4ecf8;
+  border-radius: 24px;
+  padding: 20px 24px;
+  box-shadow: 0 14px 36px -24px rgba(24, 48, 120, 0.14);
+}
+
+.priorityHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.priorityTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.priorityTitleRow h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.sharedCapPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eef4ff;
+  color: var(--cobalt);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.priorityList {
+  display: grid;
+  gap: 8px;
+}
+
+.priorityRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #f9fbff;
+  border: 1.5px solid #ebf0fa;
+  text-align: left;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.priorityRow:hover {
+  transform: translateY(-1px);
+  border-color: #c7d8fe;
+  background: #f4f8ff;
+}
+
+.priorityRowTop {
+  background: linear-gradient(90deg, #f3f7ff 0%, #ffffff 100%);
+  border-color: #b7cefd;
+}
+
+.prioLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.prioRank {
+  font-family: Manrope, sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+  width: 24px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.prioNameCol {
+  min-width: 0;
+}
+
+.prioNameLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.prioNameLine strong {
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+.prioNameCol small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.prioBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.prioTop {
+  background: var(--cobalt);
+  color: #ffffff;
+}
+
+.prioNext {
+  background: #fff4db;
+  color: #9a5200;
+}
+
+.prioCovered {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.prioBlocked {
+  background: #ffece6;
+  color: #b53818;
+}
+
+.prioMuted {
+  background: #eef2f9;
+  color: #465773;
+}
+
+.prioMetrics {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-shrink: 0;
+}
+
+.prioMetrics > div {
+  text-align: right;
+  min-width: 84px;
+}
+
+.prioMetrics span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.prioMetrics strong {
+  font-family: Manrope, sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.prioChev {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+/* 3-Option Business Outcome Comparison Cards */
+.outcomeCompareGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 14px 0 6px;
+}
+
+.compareCard {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: #f9fbff;
+  border: 1.5px solid #e4ecf8;
+  text-align: left;
+  color: var(--ink);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.compareCard:not(:disabled):hover {
+  transform: translateY(-2px);
+  border-color: #b9cff9;
+}
+
+.compareCardOn {
+  background: #ffffff;
+  border-color: var(--cobalt);
+  box-shadow: 0 10px 24px -14px rgba(51, 102, 255, 0.35);
+}
+
+.compareHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.compareHead strong {
+  font-family: Manrope, sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.compareMeta {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.compareNums {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid #edf1f8;
+  font-size: 12.5px;
+}
+
+.compareCard small {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.miniNote {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+@media (max-width: 920px) {
+  .outcomeCompareGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .priorityRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .prioMetrics {
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid #edf1f8;
+  }
+
+  .prioMetrics > div {
+    text-align: left;
+    min-width: 0;
+  }
+}
+
+.catalogRowTop {
+  background: linear-gradient(90deg, #f3f7ff 0%, #ffffff 100%) !important;
+}
+
+/* ============================================================================
+   EXPRESSIVE AGENT PET: EYE-TRACKING, SCROLL WALK, GUIDE POINTING & HOVER-HOP
+   ============================================================================ */
+.botCompanionDock {
+  transition: right 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    bottom 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.botDockGuiding .agentPetButton {
+  cursor: default;
+  opacity: 1;
+  filter: drop-shadow(0 12px 24px rgba(37, 99, 235, 0.34));
+}
+
+.petHeadTrack {
+  transform-origin: 52px 58px;
+  transition: transform 0.14s ease-out;
+}
+
+.petEyesTrack {
+  transition: transform 0.1s ease-out;
+}
+
+.petLegLeft {
+  transform-origin: 41px 86px;
+}
+
+.petLegRight {
+  transform-origin: 62px 86px;
+}
+
+.petArmLeft {
+  transform-origin: 35px 62px;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.petArmRight {
+  transform-origin: 69px 62px;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Scroll-Synced Walking (Down & Up) */
+.agentPet--walk-down .petBody {
+  animation: petWalkBounceDown 0.36s ease-in-out infinite !important;
+}
+
+.agentPet--walk-up .petBody {
+  animation: petWalkBounceUp 0.36s ease-in-out infinite !important;
+}
+
+.agentPet--walk-down .petLegLeft,
+.agentPet--walk-up .petLegLeft {
+  animation: petStrideL 0.36s ease-in-out infinite;
+}
+
+.agentPet--walk-down .petLegRight,
+.agentPet--walk-up .petLegRight {
+  animation: petStrideR 0.36s ease-in-out infinite;
+}
+
+.agentPet--walk-down .petArmLeft,
+.agentPet--walk-up .petArmLeft {
+  animation: petStrideR 0.36s ease-in-out infinite;
+}
+
+.agentPet--walk-down .petArmRight,
+.agentPet--walk-up .petArmRight {
+  animation: petStrideL 0.36s ease-in-out infinite;
+}
+
+@keyframes petWalkBounceDown {
+  0%, 100% { transform: translateY(0) rotate(3deg); }
+  50% { transform: translateY(-4px) rotate(5deg); }
+}
+
+@keyframes petWalkBounceUp {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-4px) rotate(-5deg); }
+}
+
+@keyframes petStrideL {
+  0%, 100% { transform: rotate(-18deg); }
+  50% { transform: rotate(18deg); }
+}
+
+@keyframes petStrideR {
+  0%, 100% { transform: rotate(18deg); }
+  50% { transform: rotate(-18deg); }
+}
+
+/* Guide Pointing Arm Animations */
+.agentPet--point-left .petArmLeft {
+  animation: petPointLeft 1.2s ease-in-out infinite;
+}
+
+.agentPet--point-up .petArmRight {
+  animation: petPointUp 1.2s ease-in-out infinite;
+}
+
+.petPointerSpark {
+  animation: petSparkPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes petPointLeft {
+  0%, 100% { transform: rotate(52deg) translate(-2px, -4px); }
+  50% { transform: rotate(62deg) translate(-5px, -5px); }
+}
+
+@keyframes petPointUp {
+  0%, 100% { transform: rotate(-132deg) translate(2px, -4px); }
+  50% { transform: rotate(-142deg) translate(4px, -7px); }
+}
+
+@keyframes petSparkPulse {
+  0%, 100% { opacity: 0.7; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.22); }
+}
+
+/* Friendly Wave Hello / Hover Greeting */
+.agentPet--wave .petArmRight {
+  animation: petWaveArm 0.72s ease-in-out infinite;
+}
+
+@keyframes petWaveArm {
+  0%, 100% { transform: rotate(-95deg); }
+  50% { transform: rotate(-125deg); }
+}
+
+/* Section-Switch Hover-Hop + Thruster Puff */
+.agentPet--hop .petBody {
+  animation: petHoverHop 0.65s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.petThruster {
+  transform-origin: 52px 99px;
+  animation: petThrusterPuff 0.65s ease-out forwards;
+}
+
+@keyframes petHoverHop {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-14px) scale(1.04) rotate(-4deg); }
+  70% { transform: translateY(-3px) scale(0.98) rotate(2deg); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes petThrusterPuff {
+  0% { opacity: 0.75; transform: scale(0.6); }
+  50% { opacity: 0.55; transform: scale(1.3); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+
+/* Celebration Fist-Pump & Caution Alert Arms */
+.agentPet--success .petArmLeft {
+  transform: rotate(125deg);
+}
+
+.agentPet--success .petArmRight {
+  transform: rotate(-125deg);
+}
+
+.petConfetti {
+  animation: petPop 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.agentPet--alert .petArmLeft {
+  transform: rotate(55deg);
+}
+
+.agentPet--alert .petArmRight {
+  transform: rotate(-55deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botCompanionDock,
+  .petHeadTrack,
+  .petEyesTrack,
+  .petArmLeft,
+  .petArmRight,
+  .petLegLeft,
+  .petLegRight,
+  .petThruster,
+  .petPointerSpark {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,13 +1,6 @@
-# Replenishment Optimizer Agent
+# Restock · Growth Capital Optimizer Agent
 
-**Razorpay Track 1 — Recover and Grow with AI**
-
-An AI-native merchant prototype that helps a fictional D2C skincare business identify stockout risks early, recommend a right-sized replenishment order, and compare feasible funding options while protecting cash reserves. The merchant reviews, edits and approves the plan before any simulated action.
-
-- **[Submission gallery](https://saurabhthakre.github.io/razorpay/)** — project prototype and submission artifacts.
-- **[Launch the interactive merchant prototype](https://saurabhthakre.github.io/razorpay/prototype/)** — experience the Replenishment Optimizer Agent for Dew Skincare.
-
-Independent assignment prototype using synthetic data and simulated transactions. No live merchant account, supplier order, or financial transaction is connected.
+Track 1, a simulated D2C skincare shop. The GitHub Pages gallery is served from /razorpay/ and the application from /razorpay/prototype/. This dedicated source repository builds and deploys dist/ to its GitHub Pages project site. The existing portfolio repository remains separate and unchanged.
 
 ## Run locally
 Use Node 22.14 or later. Run npm ci, npm test, npm run build and npm run dev. Visit /prototype/ on the development server. sessionStorage keeps demo progress per tab. Reset demo or change the scenario to start over. The date stays fixed at the start of each simulation.

@@ -1,6 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { initial, plan, products, outcome, names } from "../src/engine.ts";
+import {
+  initial,
+  plan,
+  products,
+  outcome,
+  names,
+  planPortfolio,
+  evaluateCandidate,
+} from "../src/engine.ts";
 import worker from "../worker/index.ts";
 const sample = (s) => plan(0, s, initial(s));
 test("baseline, delivery and recent sales", () => {
@@ -189,4 +197,41 @@ test("conditional instant settlement avoids double counting timely settlement", 
   assert.equal(xInstant.chosen.name, "Instant settlement");
   assert.equal(xInstant.chosen.fee, Math.ceil(25100 * 0.0075));
   assert.equal(xInstant.chosen.hours, 0.5);
+});
+
+test("shared-capital portfolio ranks by contribution and never double-counts funds", () => {
+  const port = planPortfolio(0, initial(0));
+  // Daily Sunscreen (id 0) outranks Gentle Cleanser (id 1) on net contribution & cutoff
+  assert.equal(port.topId, 0);
+  assert.equal(port.items[0].id, 0);
+  assert.equal(port.items[0].status, "Top priority");
+  assert.equal(port.items[1].id, 1);
+  assert.equal(port.items[1].status, "Evaluate next");
+
+  // Covered SKUs (Brightening Serum with +90 inbound, Moisture Cream) consume ₹0
+  const covered = port.items.filter((i) => i.status === "Covered");
+  assert.equal(covered.length, 2);
+  for (const c of covered) assert.equal(c.bestCandidate.invoice, 0);
+
+  // Remaining shared ledger after reserving top priority never double-counts ₹27k or ₹50k advance
+  assert.equal(port.remainingLedger.cash, 10000); // ₹10,000 protected reserve untouched
+  assert.equal(port.remainingLedger.settlement, 0);
+  assert.equal(port.remainingLedger.advanceUsed, 25100);
+
+  // Recomputing portfolio on remaining ledger after approving Daily Sunscreen promotes Gentle Cleanser
+  const nextPort = planPortfolio(0, port.remainingLedger);
+  assert.equal(nextPort.topId, 1);
+  assert.equal(nextPort.items[0].status, "Top priority");
+  // Stale stock scenario blocks top SKU and consumes ₹0
+  const stalePort = planPortfolio(6, initial(6));
+  const sunStale = stalePort.items.find((i) => i.id === 0);
+  assert.equal(sunStale.status, "Data stale");
+  assert.equal(sunStale.bestCandidate.invoice, 0);
+
+  // Full vs no-new-credit contribution delta matches ₹29,656 - ₹15,340 = ₹14,316
+  const fullC = evaluateCandidate(0, 0, initial(0), 258);
+  const noCreditC = evaluateCandidate(0, 0, initial(0), 132);
+  assert.equal(fullC.contribution, 29656);
+  assert.equal(noCreditC.contribution, 15340);
+  assert.equal(fullC.contribution - noCreditC.contribution, 14316);
 });

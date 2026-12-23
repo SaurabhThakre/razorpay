@@ -64,6 +64,7 @@ import {
   outcome,
   reserve,
   reasons,
+  planPortfolio,
   type Plan,
   type Ledger,
   type AgentEvent,
@@ -98,7 +99,7 @@ function Brand() {
       <i>
         <RazorpayMark />
       </i>
-      <span className="brandName">Replenishment Optimizer Agent</span>
+      <span className="brandName">Growth Capital Optimizer Agent</span>
     </span>
   );
 }
@@ -464,7 +465,7 @@ function Portal() {
                   <small>
                     {
                       [
-                        "Try Dew Skincare’s Replenishment Optimizer Agent",
+                        "Try Dew Skincare’s Growth Capital Optimizer Agent",
                         "Video walkthrough in preparation",
                         "Presentation deck in preparation",
                         "Read the Track 1 product note draft",
@@ -505,7 +506,7 @@ function Portal() {
                 </p>
                 <h3>One proactive decision to review</h3>
                 <p>
-                  Replenishment Optimizer Agent projects daily depletion against
+                  Growth Capital Optimizer Agent projects daily depletion against
                   inbound POs, sizes a 7-day order, protects a ₹10,000 cash
                   reserve, and compares own funds, cash advance, loan, and
                   debt-free partial ordering.
@@ -538,7 +539,7 @@ function Portal() {
 }
 
 /* ============================================================================
-   MERCHANT PRODUCT (/razorpay/prototype/) — AI-First Replenishment Optimizer
+   MERCHANT PRODUCT (/razorpay/prototype/) — AI-First Growth Capital Optimizer
    ============================================================================ */
 function routeDisplayName(name: string): string {
   switch (name) {
@@ -744,6 +745,8 @@ function App() {
   const [evaluatorOpen, setEvaluatorOpen] = useState<boolean>(false);
   const [activityOpen, setActivityOpen] = useState<boolean>(false);
   const [companionGeneration, setCompanionGeneration] = useState(0);
+  const [petHopping, setPetHopping] = useState<boolean>(false);
+  const [petWaving, setPetWaving] = useState<boolean>(true);
   const [lenderState, setLenderState] = useState<LenderState>({
     consentStatus: "idle",
     precheckStatus: "idle",
@@ -789,7 +792,16 @@ function App() {
     if (scrollFillRef.current) {
       scrollFillRef.current.style.transform = "scaleX(0.3333)";
     }
+    setPetHopping(true);
+    const hopTimer = window.setTimeout(() => setPetHopping(false), 680);
+    return () => window.clearTimeout(hopTimer);
   }, [view, step, id]);
+
+  // Brief friendly wave hello on first load
+  useEffect(() => {
+    const waveTimer = window.setTimeout(() => setPetWaving(false), 2400);
+    return () => window.clearTimeout(waveTimer);
+  }, []);
 
   useEffect(() => {
     if (view !== "home") return;
@@ -1269,6 +1281,7 @@ function App() {
   }
 
   const list = products.map(({ id: pid }) => plan(pid, s, l));
+  const portfolio = planPortfolio(s, l);
   const attention = list.filter((item) => item.risk || item.stale);
   const safeSlideIdx = attention.length > 0 ? heroSlideIdx % attention.length : 0;
   const heroAlert = attention[safeSlideIdx] || null;
@@ -2064,22 +2077,17 @@ function App() {
   const pctGap = Math.max(0, 100 - pctCash - pctSettle);
 
   const flowSteps = [
-    { num: 1, title: "1. Spot surge", sub: "Signal & cutoff", icon: <IconSurge size={38} /> },
-    { num: 2, title: "2. Size order", sub: "7-day coverage", icon: <IconSize size={38} /> },
-    { num: 3, title: "3. Pick funding", sub: "Cash or credit", icon: <IconWallet size={38} /> },
-    { num: 4, title: "4. Approve", sub: "Review & place", icon: <IconApprove size={38} /> },
+    { num: 1, title: "1. Identify opportunity", sub: "Signal & cutoff", icon: <IconSurge size={38} /> },
+    { num: 2, title: "2. Optimize capital", sub: "Size & coverage", icon: <IconSize size={38} /> },
+    { num: 3, title: "3. Unlock liquidity", sub: "Funds & consent", icon: <IconWallet size={38} /> },
+    { num: 4, title: "4. Approve growth", sub: "Authorize action", icon: <IconApprove size={38} /> },
   ];
 
   function renderHeroSlide(slide: Plan, animClass: string) {
-    const slideMissed1d = Math.max(
-      0,
-      sum(slide.dates.slice(0, slide.lead + 1)) -
-        slide.p.stock -
-        (slide.p.due < slide.lead + 1 ? slide.p.incoming : 0) -
-        slide.missed,
-    );
-    const slideDelayRisk = slideMissed1d * slide.price;
+    const slideMissed1d = slide.missed24h;
+    const slideDelayRisk = slide.delayRisk24h;
     const isUrgent = slide.stale || !slide.suggested || slide.deadline < 24;
+    const isTopPriority = portfolio.topId === slide.p.id;
 
     return (
       <div
@@ -2098,54 +2106,27 @@ function App() {
           >
             <Hint
               placement="bottom"
-              title={
-                slideDelayRisk > 0
-                  ? "1-day delay risk math"
-                  : "7-day coverage math"
-              }
+              title="Opportunity vs. 24h delay risk"
               text={
-                slideDelayRisk > 0
-                  ? "Sales jumped from " +
-                    slide.p.base +
-                    " to " +
-                    slide.p.recent +
-                    "/day (+" +
-                    slide.uplift +
-                    "%). Your " +
-                    slide.p.stock +
-                    " units last " +
-                    slide.stockout.toFixed(1) +
-                    " days (~" +
-                    Math.round(slide.stockout * 24) +
-                    "h), minus " +
-                    slide.lead +
-                    " days (" +
-                    slide.lead * 24 +
-                    "h) delivery = " +
+                slide.suggested +
+                " units × " +
+                money(slide.price) +
+                " = " +
+                money(slide.revenue) +
+                " 7-day potential sales enabled (not guaranteed). Est. net contribution is +" +
+                money(slide.gain) +
+                " after invoice & " +
+                money(slide.chosen?.fee || 0) +
+                " mock fee. " +
+                (slideDelayRisk > 0
+                  ? "Waiting 24h past the " +
                     Math.max(0, slide.deadline) +
-                    "h left. Delaying 24h pushes arrival to Day " +
-                    (slide.lead + 1) +
-                    ", missing ~" +
+                    "h cutoff risks ~" +
                     slideMissed1d +
-                    " units × " +
-                    money(slide.price) +
-                    " = " +
+                    " unserved units (" +
                     money(slideDelayRisk) +
-                    " lost sales."
-                  : slide.p.name +
-                    " has " +
-                    slide.stockout.toFixed(1) +
-                    " days left with a " +
-                    slide.lead +
-                    "-day supplier lead (" +
-                    slide.deadline +
-                    "h window). Ordering " +
-                    slide.suggested +
-                    " units × " +
-                    money(slide.price) +
-                    " covers " +
-                    money(slide.revenue) +
-                    " in 7-day sales using own funds."
+                    " 24h delay risk)."
+                  : "Current cover leaves a " + slide.deadline + "h window.")
               }
             />
           </span>
@@ -2159,7 +2140,7 @@ function App() {
               ? "48h old sync"
               : !slide.suggested
                 ? "Margin hold"
-                : "+" + slide.uplift + "% surge"}
+                : "+" + slide.uplift + "% demand"}
           </span>
         </div>
 
@@ -2168,12 +2149,12 @@ function App() {
             <span className={"eyebrow " + (isUrgent ? "warnEyebrow" : "amberEyebrow")}>
               <span className={isUrgent ? "warnBeacon" : "amberBeacon"} />
               {slide.stale
-                ? "Freshness guardrail · Action required"
+                ? "Freshness guardrail · Verify stock"
                 : !slide.suggested
                   ? "Margin guardrail · Order held"
-                  : isUrgent
-                    ? "Urgent stockout warning · " + slide.p.name
-                    : "Upcoming restock alert · " + slide.p.name}
+                  : isTopPriority
+                    ? "Top growth opportunity · " + slide.p.name
+                    : "Next opportunity · " + slide.p.name}
             </span>
             <span className={"pill " + statusTone(slide)}>
               {statusLabel(slide)}
@@ -2182,24 +2163,17 @@ function App() {
 
           <h2 className="heroHeadline">
             {slide.stale ? (
-              <>Verify stock before ordering.</>
+              <>Verify stock before allocating funds.</>
             ) : !slide.suggested ? (
               <>Order held to protect margin.</>
-            ) : slide.p.id === 0 ? (
-              <>
-                Your bestseller is{" "}
-                <span className="underlineWord">
-                  running out.
-                  <BrushUnderline />
-                </span>
-              </>
             ) : (
               <>
-                {slide.p.name} needs{" "}
+                Unlock{" "}
                 <span className="underlineWord">
-                  restocking.
-                  <BrushUnderline color="#f59e0b" />
-                </span>
+                  {money(slide.revenue)}
+                  <BrushUnderline color={isUrgent ? "#ea580c" : "#f59e0b"} />
+                </span>{" "}
+                in 7-day sales.
               </>
             )}
           </h2>
@@ -2216,36 +2190,36 @@ function App() {
 
           <div className="inlineStats">
             <div>
-              <strong className={isUrgent ? "warnInk" : "amberInk"}>
-                +{slide.uplift}%
-              </strong>
-              <span>Sales velocity</span>
-            </div>
-            <div className="statDivider" />
-            <div>
-              <strong className={isUrgent ? "warnInk" : "amberInk"}>
-                {slide.deadline <= 0 ? "0h (Now)" : slide.deadline + "h left"}
-              </strong>
-              <span>Order cutoff</span>
-            </div>
-            <div className="statDivider" />
-            <div>
               <strong className="cobaltText">
                 {slide.valid
-                  ? slideDelayRisk > 0
-                    ? money(slideDelayRisk)
-                    : money(slide.revenue)
+                  ? "+" + money(slide.gain)
                   : slide.stale
                     ? "Blocked"
                     : money(slide.gain)}
               </strong>
-              <span>
+              <span>Est. net contribution</span>
+            </div>
+            <div className="statDivider" />
+            <div>
+              <strong className={slide.gap > 0 ? "warnInk" : "limeInk"}>
                 {slide.valid
-                  ? slideDelayRisk > 0
-                    ? "1-day delay risk"
-                    : "7-day sales covered"
-                  : "Guardrail"}
-              </span>
+                  ? slide.gap > 0
+                    ? money(slide.gap)
+                    : "₹0 gap"
+                  : "Held"}
+              </strong>
+              <span>{slide.gap > 0 ? "Funding gap" : "Own funds cover"}</span>
+            </div>
+            <div className="statDivider" />
+            <div>
+              <strong className={isUrgent ? "warnInk" : "amberInk"}>
+                {slide.stale
+                  ? "Uncertain"
+                  : slideDelayRisk > 0
+                    ? money(slideDelayRisk)
+                    : "₹0 (24h)"}
+              </strong>
+              <span>24h delay risk</span>
             </div>
           </div>
 
@@ -2257,7 +2231,7 @@ function App() {
                 openProductFlow(slide.p.id, 0);
               }}
             >
-              {slide.stale ? "Verify stock & review" : "Review replenishment"}
+              {slide.stale ? "Verify stock & review" : "Review growth opportunity"}
               <ArrowRight />
             </button>
           </div>
@@ -2745,16 +2719,16 @@ function App() {
                     <div className="proactiveHero calmProactive">
                       <div className="heroCopy">
                         <span className="limeBadge">All urgent SKUs handled</span>
-                        <h2 className="heroHeadline">Inventory is on track.</h2>
+                        <h2 className="heroHeadline">No urgent growth action.</h2>
                         <p className="heroSubline">
-                          Track your simulated PO, live execution logs, and
-                          forecast learning under Orders.
+                          Surging SKUs are already covered or ordered. Measure
+                          incremental impact and forecast calibration under Orders.
                         </p>
                         <button
                           className="primary primaryLg"
                           onClick={openOrders}
                         >
-                          View orders & impact <ArrowRight />
+                          Measure business impact <ArrowRight />
                         </button>
                       </div>
                       <Art compact />
@@ -2764,7 +2738,7 @@ function App() {
               </section>
 
               {/* Open 4-Step Strip Outside the Alert Card */}
-              <section className="planzoSteps" data-tour="steps" aria-label="How replenishment works">
+              <section className="planzoSteps" data-tour="steps" aria-label="How growth orchestration works">
                 {flowSteps.map((st, idx) => (
                   <div key={st.num} className="planzoStepWrap">
                     <button
@@ -2801,9 +2775,20 @@ function App() {
                 </button>
               </div>
 
-              {/* Store Catalog with Animated Sparklines + Surge Anomaly Radar Dot */}
+              {/* Unified Ranked Store Catalog (Shared-Capital Priority + Animated Sparklines) */}
               <div className="sectionTitle" id="catalogSection">
-                <h2>Store catalog</h2>
+                <div className="priorityTitleRow">
+                  <h2>Store catalog</h2>
+                  <span className="sharedCapPill">
+                    Shared funds by cutoff: {money(portfolio.sharedAvailableByCutoff)}
+                  </span>
+                  <Hint
+                    placement="bottom"
+                    label="How priority works"
+                    title="Shared-capital SKU ranking"
+                    text="SKUs are ranked by expected net contribution under one shared cash, settlement, and eligible credit budget (urgency breaks ties). Individual SKU quotes are not simultaneous approvals: approving #1 automatically recomputes remaining capacity for #2."
+                  />
+                </div>
                 <div className="tabs">
                   {["All", "Needs action", "Covered"].map((t, i) => (
                     <button
@@ -2827,15 +2812,16 @@ function App() {
               </div>
 
               <div className="catalogCard">
-                {list
+                {portfolio.items
                   .filter(
-                    (a) =>
+                    (item) =>
                       !filter ||
                       (filter === 1
-                        ? attention.includes(a)
-                        : !attention.includes(a)),
+                        ? attention.some((att) => att.p.id === item.id)
+                        : !attention.some((att) => att.p.id === item.id)),
                   )
-                  .map((a) => {
+                  .map((item) => {
+                    const a = item.plan;
                     const sparkData = a.p.history.slice(-14).map((v, idx) => ({
                       v,
                       idx,
@@ -2846,16 +2832,34 @@ function App() {
                       : a.uplift < 0
                         ? "#94a3b8"
                         : "#3455ff";
+                    const isTop = item.status === "Top priority";
+                    const isNext = item.status === "Evaluate next";
+                    const badgeCls = isTop
+                      ? "prioTop"
+                      : isNext
+                        ? "prioNext"
+                        : item.status === "Covered"
+                          ? "prioCovered"
+                          : item.status === "Blocked" ||
+                              item.status === "Data stale"
+                            ? "prioBlocked"
+                            : "prioMuted";
                     return (
                       <button
                         key={a.p.id}
-                        className="catalogRow"
+                        className={"catalogRow" + (isTop ? " catalogRowTop" : "")}
                         onClick={() => openProductFlow(a.p.id, 0)}
                       >
                         <div className="identity">
+                          <span className="prioRank">#{item.rank}</span>
                           <Pic id={a.p.id} />
                           <div>
-                            <h3>{a.p.name}</h3>
+                            <div className="prioNameLine">
+                              <h3>{a.p.name}</h3>
+                              <span className={"prioBadge " + badgeCls}>
+                                {item.status}
+                              </span>
+                            </div>
                             <small>
                               {a.stale ? "48h old sync" : a.p.stock + " units"} ·{" "}
                               {a.p.incoming
@@ -2910,13 +2914,18 @@ function App() {
                         </div>
 
                         <div className="catalogOrder">
-                          {a.suggested ? (
+                          {item.bestCandidate.invoice > 0 ? (
                             <>
-                              <strong>{a.suggested} units</strong>
-                              <small>{money(a.total)}</small>
+                              <strong>
+                                {item.bestCandidate.q} units ·{" "}
+                                {money(item.bestCandidate.invoice)}
+                              </strong>
+                              <small className="cobaltText">
+                                +{money(item.bestCandidate.contribution)} est. net
+                              </small>
                             </>
                           ) : (
-                            <small>No order</small>
+                            <small>No order · ₹0</small>
                           )}
                         </div>
 
@@ -3422,7 +3431,7 @@ function App() {
                                 }
                                 onClick={() => editQuantity(String(x.partial))}
                               >
-                                Cash-only ({x.partial})
+                                No new credit ({x.partial})
                               </button>
                             )}
                             {x.need > 180 && (
@@ -3767,7 +3776,15 @@ function App() {
                                               c.name === "Instant settlement" &&
                                               !c.problem,
                                           ))) && (
-                                        <span className="limeBadge">Best rate</span>
+                                        <span className="limeBadge">
+                                          {cashOnlyPlan &&
+                                          cashOnlyPlan.valid &&
+                                          netVal > cashOnlyPlan.gain
+                                            ? "+" +
+                                              money(netVal - cashOnlyPlan.gain) +
+                                              " vs no credit"
+                                            : "Best rate"}
+                                        </span>
                                       )}
                                     {isLoan && !o.problem && x.gap > 0 && (
                                       <span className="consentMiniTag">
@@ -3802,14 +3819,15 @@ function App() {
                                   </small>
                                   {!o.problem && isAdvance && x.gap > 0 && (
                                     <span className="limitMetaLine">
-                                      Limit left: {money(o.limit)} · After draw:{" "}
-                                      {money(afterDraw)}
+                                      {x.q} units · {money(x.revenue)} potential
+                                      sales · Limit left: {money(o.limit)} (
+                                      {money(afterDraw)} after)
                                     </span>
                                   )}
                                   {!o.problem && isLoan && x.gap > 0 && (
                                     <span className="limitMetaLine">
-                                      Up to {money(o.limit)} indicative limit ·
-                                      Demo Lender A
+                                      {x.q} units · {money(x.revenue)} potential
+                                      sales · Up to {money(o.limit)} indicative
                                     </span>
                                   )}
                                 </div>
@@ -3947,13 +3965,14 @@ function App() {
                               <div>
                                 <div className="routeHead">
                                   <strong>
-                                    Use only my cash ({x.partial} units)
+                                    No new credit ({x.partial} units)
                                   </strong>
                                   <span className="limeBadge">Zero debt</span>
                                 </div>
                                 <small>
-                                  {money(cashOnlyPlan.total)} invoice · ₹0 fee ·{" "}
-                                  {money(cashOnlyPlan.revenue)} sales
+                                  {money(cashOnlyPlan.total)} invoice ·{" "}
+                                  {money(cashOnlyPlan.revenue)} potential sales ·
+                                  ₹0 fee (cash + timely settlement)
                                 </small>
                               </div>
                               <div className="routeRight">
@@ -3972,7 +3991,8 @@ function App() {
                             <div>
                               <strong>Pause SKU · Spend ₹0</strong>
                               <small>
-                                Skip this order (risk losing {money(x.revenue)})
+                                Retains capital · ₹0 incremental (
+                                {money(x.delayRisk24h)} 24h delay risk remains)
                               </small>
                             </div>
                             <Pause />
@@ -4120,7 +4140,7 @@ function App() {
                                     setStep(2);
                                   }}
                                 >
-                                  Cash-only ({x.partial})
+                                  No new credit ({x.partial})
                                 </button>
                               )}
                               <button
@@ -4229,7 +4249,7 @@ function App() {
           {view === "orders" && (
             <>
               <div className="sectionTitle">
-                <h2>Orders & Impact</h2>
+                <h2>Measure business impact</h2>
                 <button className="soft" onClick={openHome}>
                   <ArrowLeft />
                   Home
@@ -4491,26 +4511,33 @@ function App() {
                         <div className="navyGrid enter">
                           <div className="navyLeft">
                             <div className="navyMetricHero">
-                              <span>Recovered gross sales</span>
+                              <span>Modeled incremental sales</span>
                               <strong>
                                 +<CountUp value={y.revenue} format={money} />
                               </strong>
                               <small>
-                                +{y.extra} extra units sold vs. stocking out
+                                +{y.extra} incremental units ({withUnits} with order vs.{" "}
+                                {withoutUnits} without)
                               </small>
                             </div>
 
                             <div className="navyMiniPair">
                               <div className="navyMiniCard">
-                                <span>Net cash impact</span>
+                                <span>Net cash contribution</span>
                                 <strong className="limeInk">
                                   {y.net >= 0 ? "+" : ""}
                                   <CountUp value={y.net} format={money} />
                                 </strong>
+                                <small className="miniNote">
+                                  Full invoice expensed · {y.remaining} units remain
+                                </small>
                               </div>
                               <div className="navyMiniCard">
-                                <span>Ending stock</span>
+                                <span>Ending inventory</span>
                                 <strong>{y.remaining} units</strong>
+                                <small className="miniNote">
+                                  Simulated · not live merchant results
+                                </small>
                               </div>
                             </div>
                           </div>
@@ -4995,49 +5022,93 @@ function App() {
         </Modal>
       )}
 
-      {/* Compact animated agent companion, overlaid without reserving page layout. */}
-      <div
-        className={
-          "botCompanionDock" + (view === "flow" ? " botDockLifted" : "")
-        }
-      >
-        {activityOpen && !guideActive ? (
-          <AgentActivity
-            context={{
-              view, step, plan: basePlan, ledger: l,
-              catalogCount: products.length,
-              staleCount: list.filter(item => item.stale).length,
-              attentionCount: attention.length,
-              loanOfferStatus: lenderState.offerStatus,
-              consentStatus: lenderState.consentStatus,
-            }}
-            events={events}
-            orders={orders}
-            frame={botThought}
-            frameVisible={companion.visible}
-            onClose={() => setActivityOpen(false)}
-          />
-        ) : (
-          companion.visible && (
-            <CompanionBubble
-              frame={botThought}
-              onOpen={() => setActivityOpen(true)}
-              onClose={companion.dismiss}
-            />
-          )
-        )}
-        <button
-          type="button"
-          className={"agentPetButton" + (activityOpen && !guideActive ? " agentPetButtonOpen" : "")}
-          disabled={guideActive}
-          onClick={() => setActivityOpen((open) => !open)}
-          title={guideActive ? "Agent messages paused during guide" : activityOpen ? "Close Agent Activity" : "Open Agent Activity"}
-          aria-label={guideActive ? "Agent messages paused during guide" : activityOpen ? "Close Agent Activity" : "Open Agent Activity"}
-          aria-expanded={activityOpen && !guideActive}
-        >
-          <AgentPet pose={guideActive || activityOpen ? "idle" : companion.visible ? botThought.pose : (botThinking ? botThought.pose : "idle")} />
-        </button>
-      </div>
+      {/* Compact animated agent companion: glides & points during Guide, hops across sections, tracks cursor & walks on scroll */}
+      {(() => {
+        const guidePointDir: "left" | "up" | null =
+          guideActive && tourRect
+            ? tourStep === 2
+              ? "up"
+              : "left"
+            : null;
+        const guideDockStyle: React.CSSProperties | undefined =
+          guideActive && tourRect
+            ? tourStep === 2
+              ? {
+                  right: Math.max(
+                    18,
+                    window.innerWidth - (tourRect.left + tourRect.width / 2) - 42,
+                  ),
+                  bottom: Math.max(
+                    110,
+                    window.innerHeight - (tourRect.top + tourRect.height + 104),
+                  ),
+                  zIndex: 130,
+                }
+              : {
+                  right: Math.max(
+                    18,
+                    window.innerWidth - (tourRect.left + tourRect.width) - 86,
+                  ),
+                  bottom: Math.max(
+                    32,
+                    window.innerHeight - (tourRect.top + tourRect.height / 2) - 42,
+                  ),
+                  zIndex: 130,
+                }
+            : undefined;
+        return (
+          <div
+            className={
+              "botCompanionDock" +
+              (view === "flow" && !guideActive ? " botDockLifted" : "") +
+              (guideActive ? " botDockGuiding" : "")
+            }
+            style={guideDockStyle}
+          >
+            {activityOpen && !guideActive ? (
+              <AgentActivity
+                context={{
+                  view, step, plan: basePlan, ledger: l,
+                  catalogCount: products.length,
+                  staleCount: list.filter(item => item.stale).length,
+                  attentionCount: attention.length,
+                  loanOfferStatus: lenderState.offerStatus,
+                  consentStatus: lenderState.consentStatus,
+                }}
+                events={events}
+                orders={orders}
+                frame={botThought}
+                frameVisible={companion.visible}
+                onClose={() => setActivityOpen(false)}
+              />
+            ) : (
+              companion.visible && (
+                <CompanionBubble
+                  frame={botThought}
+                  onOpen={() => setActivityOpen(true)}
+                  onClose={companion.dismiss}
+                />
+              )
+            )}
+            <button
+              type="button"
+              className={"agentPetButton" + (activityOpen && !guideActive ? " agentPetButtonOpen" : "")}
+              disabled={guideActive}
+              onClick={() => setActivityOpen((open) => !open)}
+              title={guideActive ? "Guiding you through this section" : activityOpen ? "Close Agent Activity" : "Open Agent Activity"}
+              aria-label={guideActive ? "Guiding you through this section" : activityOpen ? "Close Agent Activity" : "Open Agent Activity"}
+              aria-expanded={activityOpen && !guideActive}
+            >
+              <AgentPet
+                pose={guideActive || activityOpen ? "idle" : companion.visible ? botThought.pose : (botThinking ? botThought.pose : "idle")}
+                pointDir={guidePointDir}
+                hopping={petHopping}
+                waving={petWaving}
+              />
+            </button>
+          </div>
+        );
+      })()}
     </div>
   );
 }
