@@ -1,6 +1,6 @@
 # Growth Capital Optimizer Agent
 
-**Razorpay AI Product Manager Assignment · Track 1 — Recover and Grow with AI**  
+**Razorpay AI Product Manager Assignment · Track 1 - Recover and Grow with AI**  
 Saurabh Thakre · IIM Bangalore
 
 An approval-first AI agent concept for D2C merchants: **turn demand signals into profitable replenishment decisions without compromising available working capital.** The interactive prototype demonstrates how a merchant could detect a stockout risk, prioritize SKUs, size an order, unlock eligible liquidity, approve a supplier action, and learn from the outcome.
