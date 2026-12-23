@@ -229,20 +229,6 @@ export function AgentPet({
             <path d="M55 88L56 95Q56 100 64 100Q70 100 70 94L68 85Z" fill="url(#petBlue)" stroke="#4662a5" strokeWidth="1.2"/>
           </g>
 
-          {/* Independently articulated left & right arms for waving, pointing, cheering, and walking */}
-          <g className="petArmLeft">
-            <path d="M33 56Q23 67 21 77Q22 85 29 84L40 74Z" fill="url(#petBlue)" stroke="#5575c4" strokeWidth="1.2"/>
-            {pointDir === "left" && (
-              <circle className="petPointerSpark" cx="18" cy="79" r="5" fill="#38bdf8" stroke="#ffffff" strokeWidth="1.5" />
-            )}
-          </g>
-          <g className="petArmRight">
-            <path d="M71 56Q81 66 84 76Q85 82 79 85L67 75Z" fill="url(#petBlue)" stroke="#5575c4" strokeWidth="1.2"/>
-            {pointDir === "up" && (
-              <circle className="petPointerSpark" cx="85" cy="79" r="5" fill="#38bdf8" stroke="#ffffff" strokeWidth="1.5" />
-            )}
-          </g>
-
           <path d="M35 58Q25 70 29 82Q32 95 52 96Q72 95 76 82Q79 69 69 58Z" fill="url(#petShell)" stroke="#a0b3db" strokeWidth="1.25"/>
           <path d="M40 64Q52 69 64 64" stroke="#c0cdeb" strokeWidth="1.2" strokeLinecap="round"/>
           <path d="M54 73L45 84H51L49 91L59 80H53L54 73Z" fill="#4673f4"/>
@@ -268,6 +254,19 @@ export function AgentPet({
               {isAlert ? <path d="M49 52Q52 49 55 52" stroke={glow} strokeWidth="1.4" strokeLinecap="round"/> :
                 <path d="M49 51Q52 54 55 51" stroke={glow} strokeWidth="1.4" strokeLinecap="round"/>}
             </g>
+          </g>
+          {/* Rendered in front of torso & head so waving, pointing, and celebrating arms never clip behind */}
+          <g className="petArmLeft">
+            <path d="M33 56Q23 67 21 77Q22 85 29 84L40 74Z" fill="url(#petBlue)" stroke="#5575c4" strokeWidth="1.2"/>
+            {pointDir === "left" && (
+              <circle className="petPointerSpark" cx="18" cy="79" r="5" fill="#38bdf8" stroke="#ffffff" strokeWidth="1.5" />
+            )}
+          </g>
+          <g className="petArmRight">
+            <path d="M71 56Q81 66 84 76Q85 82 79 85L67 75Z" fill="url(#petBlue)" stroke="#5575c4" strokeWidth="1.2"/>
+            {pointDir === "up" && (
+              <circle className="petPointerSpark" cx="85" cy="79" r="5" fill="#38bdf8" stroke="#ffffff" strokeWidth="1.5" />
+            )}
           </g>
           {isWorking && <g className="petTablet">
             <path d="M27 68L73 70L68 88L32 85Z" fill="#bbf1ff" fillOpacity=".83" stroke="#35c0e7" strokeWidth="1.3" strokeLinejoin="round"/>
